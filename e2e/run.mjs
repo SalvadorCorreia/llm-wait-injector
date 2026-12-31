@@ -207,7 +207,16 @@ async function checkProvider(context, provider, site) {
     }
 
     try {
-      await waitForAttr(page, "data-llm-wait-state", "mounted", 5_000);
+      // The mount counter, not the current state: a short answer can finish
+      // and unmount before this check runs.
+      await page.waitForFunction(
+        () =>
+          Number(
+            document.documentElement.getAttribute("data-llm-wait-e2e-mounts"),
+          ) > 0,
+        null,
+        { timeout: 5_000, polling: 100 },
+      );
     } catch {
       throw new CanaryFailure(
         "never-mounted",
