@@ -8,7 +8,7 @@ export default [
   js.configs.recommended,
   {
     // Extension code: classic scripts that share globals through `window`.
-    files: ["src/**/*.js"],
+    files: ["src/**/*.js", "e2e/extension/**/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: {
@@ -22,11 +22,20 @@ export default [
   },
   {
     // Tooling, tests and end-to-end harness: Node ES modules.
-    files: ["**/*.mjs", "test/**/*.js", "e2e/**/*.js", "*.config.js"],
+    files: ["**/*.mjs", "test/**/*.js", "*.config.js"],
     languageOptions: {
       sourceType: "module",
       globals: {
         ...globals.node,
+      },
+    },
+  },
+  {
+    // The canary passes functions to page.evaluate(), which run in the page.
+    files: ["e2e/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
       },
     },
   },

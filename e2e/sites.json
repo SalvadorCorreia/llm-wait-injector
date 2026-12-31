@@ -1,0 +1,81 @@
+{
+  "$comment": "How the live canary drives each provider's site: where to type, how to submit and what to dismiss first. Keys are provider ids from providers.json. `composer` lists CSS selectors tried in order; the first visible match is used. `prepare` lists optional selectors clicked (when visible) before looking for the composer, such as consent dialogs. `verified` records whether these selectors were confirmed against the live site, and when.",
+  "prompt": "Count from 1 to 25, one number per line, with no other text.",
+  "sites": {
+    "chatgpt": {
+      "composer": ["#prompt-textarea", "textarea", "[contenteditable='true']"],
+      "submitKey": "Enter",
+      "requiresLogin": false,
+      "verified": null
+    },
+    "claude": {
+      "composer": ["div[contenteditable='true']", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "deepseek": {
+      "composer": ["textarea#chat-input", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "duck-ai": {
+      "composer": ["textarea[name='user-prompt']", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": false,
+      "verified": null
+    },
+    "gemini-notebook": {
+      "composer": ["textarea", "[contenteditable='true']"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "gemini": {
+      "composer": [
+        "rich-textarea [contenteditable='true']",
+        "[contenteditable='true']"
+      ],
+      "submitKey": "Enter",
+      "requiresLogin": false,
+      "verified": "2026-12-31"
+    },
+    "google-ai-studio": {
+      "composer": ["ms-prompt-input-wrapper textarea", "textarea"],
+      "submitKey": "Control+Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "grok": {
+      "composer": ["textarea", "[contenteditable='true']"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "meta-ai": {
+      "composer": ["[contenteditable='true']", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": false,
+      "verified": null
+    },
+    "microsoft-copilot": {
+      "composer": ["textarea#userInput", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "perplexity": {
+      "composer": ["#ask-input", "[contenteditable='true']", "textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    },
+    "poe": {
+      "composer": ["textarea"],
+      "submitKey": "Enter",
+      "requiresLogin": true,
+      "verified": null
+    }
+  }
+}
