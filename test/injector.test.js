@@ -199,3 +199,58 @@ describe("injector navigation races", () => {
     expect(env.root()).toBeNull();
   });
 });
+
+describe("injector debouncing", () => {
+  it("waits for generation to hold before mounting", async () => {
+    env = await bootInjector();
+
+    await env.setGenerating(true, 150);
+    expect(env.root()).toBeNull();
+
+    await env.clock.tickAsync(100);
+    expect(env.root()).not.toBeNull();
+  });
+
+  it("ignores a generating blip shorter than the mount delay", async () => {
+    env = await bootInjector();
+
+    await env.setGenerating(true, 100);
+    await env.setGenerating(false, 2000);
+
+    expect(env.payload.mounts).toBe(0);
+    expect(env.extension.messages).toEqual([]);
+  });
+
+  it("keeps the payload through a short idle gap and counts one wait", async () => {
+    env = await bootInjector();
+
+    await env.setGenerating(true, 2000);
+    await env.setGenerating(false, 300); // e.g. between two tool calls
+    expect(env.root()).not.toBeNull();
+    await env.setGenerating(true, 2000);
+    await env.setGenerating(false, 2000);
+
+    expect(env.payload.mounts).toBe(1);
+    expect(env.payload.unmounts).toBe(1);
+    expect(env.extension.messages).toHaveLength(1);
+  });
+
+  it("logs a throwing provider once instead of on every check", async () => {
+    env = await bootInjector({
+      provider: `isGenerating: () => { throw new Error("selector broke"); },`,
+      before: `
+        window.__errors = [];
+        console.error = (...args) => window.__errors.push(args);
+      `,
+    });
+    const errors = env.window.__errors;
+
+    for (let i = 0; i < 20; i++) {
+      env.touch();
+      await env.clock.tickAsync(100);
+    }
+
+    expect(errors).toHaveLength(1);
+    expect(env.root()).toBeNull();
+  });
+});

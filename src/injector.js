@@ -4,6 +4,11 @@
   // Mutations are batched into one check per window; streaming responses
   // otherwise trigger a check for every rendered token.
   const CHECK_COALESCE_MS = 50;
+  // A new state must hold this long before the payload reacts. Stop buttons
+  // briefly disappear between tool calls, thinking phases and re-renders;
+  // without this the payload flickers and one answer counts as many waits.
+  const MOUNT_DELAY_MS = 150;
+  const UNMOUNT_DELAY_MS = 600;
   // Safety net for changes no observer reports (and for throttled tabs).
   const POLL_INTERVAL_MS = 1000;
   // Only attributes that detection signals can depend on.
@@ -31,7 +36,14 @@
   // re-add our root on every DOM mutation, which re-triggers the observer and
   // freezes the page, so we wait for the next generation instead.
   let mountFailed = false;
-  // Date.now() of the current mount, or null when no wait is being timed.
+  // Debounced generating state the payload follows, plus a pending change
+  // that becomes `committedGenerating` once it has held long enough.
+  let committedGenerating = false;
+  let generatingSince = null; // Date.now() when generation was first seen
+  let pendingState = null; // { value, since, timer } or null
+  // A provider that throws is reported once per page, not on every check.
+  let checkErrorLogged = false;
+  // Date.now() when the current wait started, or null when none is timed.
   let waitStartedAt = null;
   let checkTimer = null;
   // Incremented on every URL change so a slow settings read for an old URL
@@ -48,11 +60,23 @@
     }
   }
 
-  function reportWaitDone() {
+  function reportWaitDone(endedAt = Date.now()) {
     if (waitStartedAt === null) return;
-    const durationMs = Date.now() - waitStartedAt;
+    const durationMs = endedAt - waitStartedAt;
     waitStartedAt = null;
     sendMessage({ type: "WAIT_DONE", durationMs });
+  }
+
+  function clearPendingState() {
+    if (pendingState) clearTimeout(pendingState.timer);
+    pendingState = null;
+  }
+
+  function resetState() {
+    clearPendingState();
+    committedGenerating = false;
+    generatingSince = null;
+    mountFailed = false;
   }
 
   async function handleUrlChange() {
@@ -63,7 +87,8 @@
     if (isCurrentlyInjecting) unmountPayload();
 
     currentProvider = null;
-    mountFailed = false;
+    checkErrorLogged = false;
+    resetState();
 
     const provider = window.LLMRegistry.getActiveProvider();
     if (!provider) return;
@@ -94,25 +119,62 @@
     }, CHECK_COALESCE_MS);
   }
 
+  function readGenerating() {
+    try {
+      return currentProvider.isGenerating() === true;
+    } catch (e) {
+      if (!checkErrorLogged) {
+        checkErrorLogged = true;
+        console.error("State check error:", e);
+      }
+      return false;
+    }
+  }
+
   function checkGeneratingState() {
     if (!currentProvider || !isEnabledForProvider) {
+      resetState();
       if (isCurrentlyInjecting) unmountPayload();
       return;
     }
 
-    try {
-      const isGenerating = currentProvider.isGenerating();
+    const isGenerating = readGenerating();
 
-      if (!isGenerating) mountFailed = false;
+    if (isGenerating === committedGenerating) {
+      clearPendingState();
+    } else if (!pendingState || pendingState.value !== isGenerating) {
+      clearPendingState();
+      const since = Date.now();
+      const delay = isGenerating ? MOUNT_DELAY_MS : UNMOUNT_DELAY_MS;
+      const timer = setTimeout(() => {
+        pendingState = null;
+        if (!currentProvider || !isEnabledForProvider) return;
+        if (readGenerating() !== isGenerating) return;
+        commitState(isGenerating, since);
+      }, delay);
+      pendingState = { value: isGenerating, since, timer };
+    }
 
-      if (isGenerating && !isCurrentlyInjecting && !mountFailed) {
-        mountPayload();
-      } else if (!isGenerating && isCurrentlyInjecting) {
-        unmountPayload();
-      }
-    } catch (e) {
-      console.error("State check error:", e);
-      if (isCurrentlyInjecting) unmountPayload();
+    applyState();
+  }
+
+  function commitState(isGenerating, since) {
+    committedGenerating = isGenerating;
+    if (isGenerating) {
+      generatingSince = since;
+    } else {
+      mountFailed = false;
+      if (isCurrentlyInjecting) unmountPayload(since);
+      generatingSince = null;
+    }
+    applyState();
+  }
+
+  function applyState() {
+    if (committedGenerating && !isCurrentlyInjecting && !mountFailed) {
+      mountPayload();
+    } else if (!committedGenerating && isCurrentlyInjecting) {
+      unmountPayload();
     }
   }
 
@@ -147,8 +209,9 @@
         window.LLMPayload.mount(payloadContainer, theme);
       }
 
-      // Only start timing once the payload is actually on screen.
-      waitStartedAt = Date.now();
+      // Time the wait from when generation was first seen, not from the
+      // (debounced) mount, so the debounce does not skew the statistics.
+      waitStartedAt = generatingSince !== null ? generatingSince : Date.now();
     } catch (e) {
       console.error("Mount error:", e);
       isCurrentlyInjecting = false;
@@ -160,10 +223,10 @@
     }
   }
 
-  function unmountPayload() {
+  function unmountPayload(endedAt = Date.now()) {
     isCurrentlyInjecting = false;
 
-    reportWaitDone();
+    reportWaitDone(endedAt);
 
     if (window.LLMPayload && typeof window.LLMPayload.unmount === "function") {
       try {
