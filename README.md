@@ -1,23 +1,66 @@
 # llm-wait-injector
 
-**WARNING: Do not clone this repository directly to build an extension. To start a new project, use the [llm-wait-injector-template](https://github.com/SalvadorCorreia/llm-wait-injector-template) repository.**
+**Do not clone this repository to build an extension.** Start from
+[llm-wait-injector-template](https://github.com/SalvadorCorreia/llm-wait-injector-template),
+which pulls this repository in as a Git submodule.
 
-This is the core injection engine for LLM wait-state browser extensions. It operates as a Git Submodule dependency. It monitors LLM interfaces (like ChatGPT or Claude), detects generation wait states, and handles the lifecycle of injecting custom payloads.
+The core injection engine for LLM wait-state browser extensions. It watches
+LLM chat sites (ChatGPT, Claude, Gemini and others), detects when a model is
+generating a response, and mounts the extension's payload only for that time.
 
-## Project Structure
+## How it works
 
-- `src/`: The core engine. Contains the injector logic and the provider registry.
-- `src/providers/`: Target selectors for specific LLM websites.
+The core runs as content scripts, loaded in this order:
 
-## Usage
+| File                  | Role                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/registry.js`     | Validates and stores provider definitions; picks the provider for the current URL.                                                   |
+| `src/settings.js`     | Reads the user's settings (global and per-provider on/off).                                                                          |
+| `src/detect.js`       | Matches declarative _signals_ (selector, visibility, attributes) against the page.                                                   |
+| `src/providers/*.js`  | One file per site: URL pattern, generating signals, optional health signals, theme colours.                                          |
+| `src/injector.js`     | Watches the page, debounces state changes (150 ms to mount, 600 ms to unmount), mounts and unmounts the payload and times each wait. |
+| _your_ `payload/*.js` | Defines `window.LLMPayload = { mount(container, theme), unmount() }`.                                                                |
 
-This codebase is not a standalone browser extension and does not contain a `manifest.json`.
+`src/analytics-worker.js` is the background script that adds each finished
+wait to the total wait time. `src/ui/provider-list.js` renders provider
+toggles for an extension's popup or options page.
 
-To build an extension using this engine, create a new repository from [llm-wait-injector-template](https://github.com/SalvadorCorreia/llm-wait-injector-template). That template is pre-configured to pull this repository as a submodule.
+`providers.json` is the single list of shipped providers. Extensions never
+edit their manifest's provider list by hand; they regenerate it:
 
-## Contributing a New LLM Provider
+```bash
+node core/scripts/sync-manifest.mjs          # rewrite ./manifest.json
+node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
+```
 
-To add native support for a new LLM website to the core engine:
+## Supported sites
 
-1. Use the `dev/prompt_template.md` file. You can provide this template to an LLM alongside the target website's HTML structure to automatically generate the necessary provider code.
-2. Save the resulting file in `src/providers/` (e.g., `new-ai.js`).
+See `providers.json`. Detection is checked three ways:
+
+- **Unit tests** run every provider against idle and generating DOM fixtures
+  on every push and pull request.
+- **The live canary** sends a short prompt to every real site each week and
+  opens a GitHub issue labelled `canary` when detection breaks. Open
+  `canary` issues are the current list of known-broken sites.
+- **Health signals** let a provider declare what its idle page must contain,
+  so a redesign is flagged before users notice.
+
+## Development
+
+```bash
+npm ci
+npm run check        # lint, formatting and unit tests
+npm run e2e          # live canary (see docs/testing.md first)
+```
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit style and how to add
+  or fix a provider.
+- [docs/testing.md](docs/testing.md): unit tests, fixtures and the live
+  canary, including how to run it in CI safely.
+- [CHANGELOG.md](CHANGELOG.md): what changed between versions, and how to
+  upgrade.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+
+## License
+
+[MIT](LICENSE)
