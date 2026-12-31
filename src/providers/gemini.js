@@ -1,6 +1,6 @@
 window.GeminiProvider = {
   name: "Gemini",
-  urlMatch: /gemini\.google\.com/,
+  urlMatch: /^https:\/\/gemini\.google\.com\//,
 
   // The send button turns into the stop button by changing its aria-label.
   generating: [{ selector: 'button[aria-label="Stop response"]' }],

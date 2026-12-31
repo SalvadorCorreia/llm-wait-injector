@@ -4,7 +4,10 @@
 
   {
     name: "ProviderName",          // unique display name, also the settings key
-    urlMatch: /regex-to-match-url/, // pages where the provider is active
+    // Pages where the provider is active, tested against the full URL.
+    // Anchor it to the origin: another site's URL can contain this host,
+    // for example in a search query.
+    urlMatch: /^https:\/\/chat\.example\.com\//,
 
     // How to tell that the model is generating. Preferred: a list of
     // signals (see detect.js); the provider is generating when any matches.

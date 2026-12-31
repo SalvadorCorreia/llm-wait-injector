@@ -1,6 +1,6 @@
 window.DeepSeekProvider = {
   name: "DeepSeek",
-  urlMatch: /chat\.deepseek\.com/,
+  urlMatch: /^https:\/\/chat\.deepseek\.com\//,
 
   // DeepSeek's stop control has no label or test id; this matches the
   // stop icon's SVG path, which breaks whenever the icon is redrawn.

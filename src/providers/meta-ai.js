@@ -1,6 +1,6 @@
 window.MetaAIProvider = {
   name: "Meta AI",
-  urlMatch: /meta\.ai/,
+  urlMatch: /^https:\/\/(?:[^/]+\.)?meta\.ai\//,
   generating: [{ selector: '[data-testid="composer-stop-button"]' }],
   getContainer: () => {
     return document.body;

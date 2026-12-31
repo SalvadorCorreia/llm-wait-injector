@@ -36,7 +36,9 @@ should read the upgrade notes before updating the `core/` submodule.
 - A slow settings read can no longer re-activate the previous page's
   provider after a navigation.
 - The payload is remounted when the host page removes its root.
-- No `START_WAIT` was left unmatched when mounting failed.
+- A payload that fails to mount no longer starts a wait that never ends.
+- The wrong provider could become active when a page's URL mentioned
+  another site, for example a search for `chatgpt.com` on Perplexity.
 - Microsoft Copilot: `copilot.com` is matched as well, since
   `copilot.microsoft.com` now redirects there.
 

@@ -1,6 +1,6 @@
 window.ChatGPTProvider = {
   name: "ChatGPT",
-  urlMatch: /chatgpt\.com/,
+  urlMatch: /^https:\/\/chatgpt\.com\//,
 
   generating: [{ selector: '[data-testid="stop-button"]' }],
 

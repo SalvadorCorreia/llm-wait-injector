@@ -120,6 +120,28 @@ describe.each(providers.map((p) => [p.name, p]))(
   },
 );
 
+describe("urlMatch", () => {
+  it.each(providers.map((p) => [p.name, p]))(
+    "keeps %s active when its URL mentions another provider's site",
+    (_name, entry) => {
+      env = createEnv({ url: entry.chatUrl });
+      env.load(
+        "src/detect.js",
+        "src/registry.js",
+        ...providers.map((p) => p.script),
+      );
+      const { providers: registered } = env.window.LLMRegistry;
+
+      for (const other of providers) {
+        const { host, pathname } = new URL(other.chatUrl);
+        const url = `${entry.chatUrl}?q=${host}${pathname}`;
+        const active = registered.filter((p) => p.urlMatch.test(url));
+        expect(active.map((p) => p.name)).toEqual([entry.name]);
+      }
+    },
+  );
+});
+
 describe("matchPatternToRegExp", () => {
   it.each([
     ["*://*.meta.ai/*", "https://www.meta.ai/", true],

@@ -1,6 +1,6 @@
 window.GrokProvider = {
   name: "Grok",
-  urlMatch: /grok\.com/,
+  urlMatch: /^https:\/\/grok\.com\//,
 
   generating: [{ selector: '[aria-label="Stop model response"]' }],
 

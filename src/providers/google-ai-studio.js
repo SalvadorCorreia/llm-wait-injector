@@ -1,6 +1,6 @@
 window.GoogleAiStudioProvider = {
   name: "Google AI Studio",
-  urlMatch: /aistudio\.google\.com/,
+  urlMatch: /^https:\/\/aistudio\.google\.com\//,
   generating: [{ selector: "ms-run-button .spin" }],
   getContainer: () => {
     return document.body;

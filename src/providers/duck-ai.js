@@ -1,6 +1,6 @@
 window.DuckAIProvider = {
   name: "Duck.ai",
-  urlMatch: /duck\.ai/,
+  urlMatch: /^https:\/\/duck\.ai\//,
 
   // Only a focusable (tabindex="0") stop button counts, as the previous
   // implementation required.
