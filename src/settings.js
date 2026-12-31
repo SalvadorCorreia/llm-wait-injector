@@ -1,16 +1,16 @@
 window.LLMSettings = {
-  getConfig: async function () {
+  DEFAULTS: {
+    globalEnabled: true,
+    disabledProviders: [],
+    totalWaitTimeMs: 0,
+  },
+
+  // Promise-based on purpose: Firefox's `browser.*` namespace does not accept
+  // callbacks, and Chrome's MV3 `chrome.*` APIs return promises when no
+  // callback is passed.
+  getConfig: function () {
     const extAPI = typeof browser !== "undefined" ? browser : chrome;
-    return new Promise((resolve) => {
-      extAPI.storage.local.get(
-        {
-          globalEnabled: true,
-          disabledProviders: [],
-          totalWaitTimeMs: 0,
-        },
-        resolve,
-      );
-    });
+    return extAPI.storage.local.get(this.DEFAULTS);
   },
 
   isProviderEnabled: async function (providerName) {

@@ -6,6 +6,16 @@
   let currentUrl = "";
   let isEnabledForProvider = true;
 
+  function sendMessage(message) {
+    try {
+      // No callback: Firefox's `browser.*` rejects callbacks. A rejection only
+      // means no listener is awake to receive the message.
+      Promise.resolve(extAPI.runtime.sendMessage(message)).catch(() => {});
+    } catch (e) {
+      // The extension context can be invalidated after an update.
+    }
+  }
+
   async function handleUrlChange() {
     if (window.location.href === currentUrl && currentProvider) return;
     currentUrl = window.location.href;
@@ -57,13 +67,7 @@
 
     isCurrentlyInjecting = true;
 
-    try {
-      extAPI.runtime.sendMessage({ type: "START_WAIT" }, () => {
-        void extAPI.runtime.lastError;
-      });
-    } catch (e) {
-      // The extension context can be invalidated after an update.
-    }
+    sendMessage({ type: "START_WAIT" });
 
     try {
       const targetElement = currentProvider.getContainer();
@@ -96,13 +100,7 @@
   function unmountPayload() {
     isCurrentlyInjecting = false;
 
-    try {
-      extAPI.runtime.sendMessage({ type: "STOP_WAIT" }, () => {
-        void extAPI.runtime.lastError;
-      });
-    } catch (e) {
-      // The extension context can be invalidated after an update.
-    }
+    sendMessage({ type: "STOP_WAIT" });
 
     if (window.LLMPayload && typeof window.LLMPayload.unmount === "function") {
       try {

@@ -1,6 +1,14 @@
 const extAPI = typeof browser !== "undefined" ? browser : chrome;
 let activeWaits = {};
 
+function addWaitTime(duration) {
+  return extAPI.storage.local.get({ totalWaitTimeMs: 0 }).then((result) =>
+    extAPI.storage.local.set({
+      totalWaitTimeMs: result.totalWaitTimeMs + duration,
+    }),
+  );
+}
+
 extAPI.runtime.onMessage.addListener((message, sender) => {
   if (!sender.tab) return;
   const tabId = sender.tab.id;
@@ -12,11 +20,7 @@ extAPI.runtime.onMessage.addListener((message, sender) => {
     if (startTime) {
       const duration = Date.now() - startTime;
       delete activeWaits[tabId];
-
-      extAPI.storage.local.get(["totalWaitTimeMs"], (result) => {
-        const currentTotal = result.totalWaitTimeMs || 0;
-        extAPI.storage.local.set({ totalWaitTimeMs: currentTotal + duration });
-      });
+      addWaitTime(duration);
     }
   }
 });
