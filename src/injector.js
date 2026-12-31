@@ -58,8 +58,7 @@
 
   function sendMessage(message) {
     try {
-      // No callback: Firefox's `browser.*` rejects callbacks. A rejection only
-      // means no listener is awake to receive the message.
+      // A rejection only means no listener is awake to receive the message.
       Promise.resolve(extAPI.runtime.sendMessage(message)).catch(() => {});
     } catch (e) {
       // The extension context can be invalidated after an update.

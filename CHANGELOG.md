@@ -15,14 +15,9 @@ should read the upgrade notes before updating the `core/` submodule.
   `WAIT_DONE { durationMs }` message per wait instead of
   `START_WAIT`/`STOP_WAIT`. Only extensions that listen to those messages
   themselves are affected.
-- **Use promise-based extension APIs.** Firefox's `browser.*` namespace
-  rejects callbacks; the core no longer passes any, and extension code
-  should not either.
 
 ### Fixed
 
-- Firefox: settings never loaded because callbacks were passed to
-  `browser.*` APIs, so nothing was ever injected.
 - Generations longer than about 30 s were not counted: the MV3 service
   worker kept start times in memory and is stopped when idle.
 - Simultaneous waits in several tabs could overwrite each other's totals.

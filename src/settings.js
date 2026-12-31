@@ -5,9 +5,8 @@ window.LLMSettings = {
     totalWaitTimeMs: 0,
   },
 
-  // Promise-based on purpose: Firefox's `browser.*` namespace does not accept
-  // callbacks, and Chrome's MV3 `chrome.*` APIs return promises when no
-  // callback is passed.
+  // Chrome's MV3 `chrome.*` and Firefox's `browser.*` both return promises
+  // when no callback is passed.
   getConfig: function () {
     const extAPI = typeof browser !== "undefined" ? browser : chrome;
     return extAPI.storage.local.get(this.DEFAULTS);
