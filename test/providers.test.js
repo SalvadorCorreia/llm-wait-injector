@@ -1,0 +1,138 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { createEnv, ROOT } from "./helpers/env.js";
+import { loadProviders } from "../scripts/lib/manifest.mjs";
+
+const providers = loadProviders();
+
+let env;
+afterEach(() => env?.close());
+
+/** Converts a WebExtension match pattern into an equivalent RegExp. */
+function matchPatternToRegExp(pattern) {
+  const [, scheme, host, rest] = pattern.match(
+    /^(\*|https?):\/\/([^/]+)(\/.*)$/,
+  );
+  const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  const schemeRe = scheme === "*" ? "https?" : scheme;
+  const hostRe = host.startsWith("*.")
+    ? `(?:[^/]+\\.)?${escape(host.slice(2))}`
+    : escape(host);
+  const pathRe = rest.split("*").map(escape).join(".*");
+  return new RegExp(`^${schemeRe}://${hostRe}${pathRe}$`);
+}
+
+function readFixture(id, state) {
+  return readFileSync(
+    path.join(ROOT, "test/fixtures", id, `${state}.html`),
+    "utf8",
+  );
+}
+
+function loadProvider(entry, html) {
+  env = createEnv({
+    url: entry.chatUrl,
+    html: `<!DOCTYPE html><html><head></head><body>${html}</body></html>`,
+  });
+  env.load("src/detect.js", "src/registry.js", entry.script);
+  return env.window.LLMRegistry.providers;
+}
+
+describe("providers.json", () => {
+  it("lists every provider script exactly once", () => {
+    const files = readdirSync(path.join(ROOT, "src/providers"))
+      .map((file) => `src/providers/${file}`)
+      .sort();
+    const listed = providers.map((p) => p.script).sort();
+
+    expect(listed).toEqual(files);
+  });
+
+  it("uses unique ids and names", () => {
+    const ids = providers.map((p) => p.id);
+    const names = providers.map((p) => p.name);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("names each script after the provider id", () => {
+    for (const provider of providers) {
+      expect(provider.script).toBe(`src/providers/${provider.id}.js`);
+    }
+  });
+});
+
+describe.each(providers.map((p) => [p.name, p]))(
+  "%s provider",
+  (_name, entry) => {
+    it("registers exactly one provider with the listed name", () => {
+      const registered = loadProvider(entry, "");
+      expect(registered).toHaveLength(1);
+      expect(registered[0].name).toBe(entry.name);
+    });
+
+    it("is active on its chat URL, which its match patterns cover", () => {
+      const [provider] = loadProvider(entry, "");
+      expect(env.window.LLMRegistry.getActiveProvider()).toBe(provider);
+      expect(
+        entry.matches.some((pattern) =>
+          matchPatternToRegExp(pattern).test(entry.chatUrl),
+        ),
+      ).toBe(true);
+    });
+
+    it("has idle and generating fixtures", () => {
+      for (const state of ["idle", "generating"]) {
+        expect(
+          existsSync(
+            path.join(ROOT, "test/fixtures", entry.id, `${state}.html`),
+          ),
+        ).toBe(true);
+      }
+    });
+
+    it("is not generating on the idle fixture", () => {
+      const [provider] = loadProvider(entry, readFixture(entry.id, "idle"));
+      expect(provider.isGenerating()).toBe(false);
+    });
+
+    it("is generating on the generating fixture", () => {
+      const [provider] = loadProvider(
+        entry,
+        readFixture(entry.id, "generating"),
+      );
+      expect(provider.isGenerating()).toBe(true);
+    });
+
+    it("passes its health check on the idle fixture", (context) => {
+      const [provider] = loadProvider(entry, readFixture(entry.id, "idle"));
+      if (!provider.isHealthy) context.skip();
+      expect(provider.isHealthy()).toBe(true);
+    });
+
+    it("returns theme colours as strings", () => {
+      const [provider] = loadProvider(entry, "");
+      const theme = provider.getThemeColors();
+      expect(typeof theme.background).toBe("string");
+      expect(typeof theme.text).toBe("string");
+    });
+  },
+);
+
+describe("matchPatternToRegExp", () => {
+  it.each([
+    ["*://*.meta.ai/*", "https://www.meta.ai/", true],
+    ["*://*.meta.ai/*", "https://meta.ai/", true],
+    ["*://*.meta.ai/*", "https://evilmeta.ai/", false],
+    ["*://chatgpt.com/*", "http://chatgpt.com/c/1", true],
+    ["*://chatgpt.com/*", "https://chatgpt.com.evil/", false],
+    [
+      "*://notebook.google.com/notebook/*",
+      "https://notebook.google.com/",
+      false,
+    ],
+  ])("%s on %s is %s", (pattern, url, expected) => {
+    expect(matchPatternToRegExp(pattern).test(url)).toBe(expected);
+  });
+});
