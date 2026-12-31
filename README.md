@@ -11,12 +11,13 @@ This is the core injection engine for LLM wait-state browser extensions. It oper
 
 ## Usage
 
-This codebase is not a standalone browser extension and does not contain a `manifest.json`. 
+This codebase is not a standalone browser extension and does not contain a `manifest.json`.
 
 To build an extension using this engine, create a new repository from [llm-wait-injector-template](https://github.com/SalvadorCorreia/llm-wait-injector-template). That template is pre-configured to pull this repository as a submodule.
 
 ## Contributing a New LLM Provider
 
 To add native support for a new LLM website to the core engine:
+
 1. Use the `dev/prompt_template.md` file. You can provide this template to an LLM alongside the target website's HTML structure to automatically generate the necessary provider code.
 2. Save the resulting file in `src/providers/` (e.g., `new-ai.js`).

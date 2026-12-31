@@ -13,12 +13,16 @@ window.GoogleAiStudioProvider = {
 
     return {
       background:
-        bodyStyles.backgroundColor !== "rgba(0, 0, 0, 0)" && bodyStyles.backgroundColor
+        bodyStyles.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        bodyStyles.backgroundColor
           ? bodyStyles.backgroundColor
           : "#ffffff",
       text:
-        rootStyles.getPropertyValue("--mat-pseudo-checkbox-minimal-selected-checkmark-color").trim() ||
-        "#1a73e8",
+        rootStyles
+          .getPropertyValue(
+            "--mat-pseudo-checkbox-minimal-selected-checkmark-color",
+          )
+          .trim() || "#1a73e8",
     };
   },
 };
