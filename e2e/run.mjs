@@ -121,13 +121,6 @@ async function checkProvider(context, provider, site) {
       );
     }
 
-    for (const selector of site.prepare || []) {
-      const target = page.locator(selector).first();
-      if (await target.isVisible().catch(() => false)) {
-        await target.click().catch(() => {});
-      }
-    }
-
     const composer = await findComposer(page, site.composer, TIMEOUTS.composer);
     if (!composer) {
       throw new CanaryFailure(

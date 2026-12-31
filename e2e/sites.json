@@ -1,5 +1,5 @@
 {
-  "$comment": "How the live canary drives each provider's site: where to type, how to submit and what to dismiss first. Keys are provider ids from providers.json. `composer` lists CSS selectors tried in order; the first visible match is used. `prepare` lists optional selectors clicked (when visible) before looking for the composer, such as consent dialogs. `verified` records whether these selectors were confirmed against the live site, and when.",
+  "$comment": "How the live canary drives each provider's site: where to type and how to submit. Keys are provider ids from providers.json. `composer` lists CSS selectors tried in order; the first visible match is used. `verified` records whether these selectors were confirmed against the live site, and when.",
   "prompt": "Count from 1 to 25, one number per line, with no other text.",
   "sites": {
     "chatgpt": {
