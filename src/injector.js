@@ -27,6 +27,12 @@
     "tabindex",
   ];
 
+  // Debug mode publishes the detection state as data-llm-wait-* attributes
+  // on <html> so the end-to-end canary (and contributors) can read it. It is
+  // enabled by a script that sets window.LLMWaitDebug = true before this one
+  // runs; regular builds never touch the page this way.
+  const DEBUG = window.LLMWaitDebug === true;
+
   let isCurrentlyInjecting = false;
   let payloadContainer = null;
   let currentProvider = null;
@@ -67,6 +73,51 @@
     sendMessage({ type: "WAIT_DONE", durationMs });
   }
 
+  function publishDebugState(isGenerating) {
+    if (!DEBUG) return;
+    const root = document.documentElement;
+    const set = (name, value) => {
+      if (value === null) root.removeAttribute(name);
+      else if (root.getAttribute(name) !== value)
+        root.setAttribute(name, value);
+    };
+
+    if (!currentProvider) {
+      for (const name of [
+        "data-llm-wait-provider",
+        "data-llm-wait-enabled",
+        "data-llm-wait-raw",
+        "data-llm-wait-state",
+        "data-llm-wait-signal",
+        "data-llm-wait-health",
+      ]) {
+        set(name, null);
+      }
+      return;
+    }
+
+    let signal = null;
+    if (isGenerating && currentProvider.findGeneratingMatch) {
+      const match = currentProvider.findGeneratingMatch();
+      signal = match ? match.signal.selector : null;
+    }
+    let health = "unknown";
+    if (currentProvider.isHealthy) {
+      try {
+        health = currentProvider.isHealthy() ? "ok" : "missing";
+      } catch (e) {
+        health = "error";
+      }
+    }
+
+    set("data-llm-wait-provider", currentProvider.name);
+    set("data-llm-wait-enabled", String(isEnabledForProvider));
+    set("data-llm-wait-raw", isGenerating ? "generating" : "idle");
+    set("data-llm-wait-state", isCurrentlyInjecting ? "mounted" : "idle");
+    set("data-llm-wait-signal", signal);
+    set("data-llm-wait-health", health);
+  }
+
   function clearPendingState() {
     if (pendingState) clearTimeout(pendingState.timer);
     pendingState = null;
@@ -89,6 +140,7 @@
     currentProvider = null;
     checkErrorLogged = false;
     resetState();
+    publishDebugState(false);
 
     const provider = window.LLMRegistry.getActiveProvider();
     if (!provider) return;
@@ -135,6 +187,7 @@
     if (!currentProvider || !isEnabledForProvider) {
       resetState();
       if (isCurrentlyInjecting) unmountPayload();
+      publishDebugState(false);
       return;
     }
 
@@ -151,11 +204,13 @@
         if (!currentProvider || !isEnabledForProvider) return;
         if (readGenerating() !== isGenerating) return;
         commitState(isGenerating, since);
+        publishDebugState(isGenerating);
       }, delay);
       pendingState = { value: isGenerating, since, timer };
     }
 
     applyState();
+    publishDebugState(isGenerating);
   }
 
   function commitState(isGenerating, since) {

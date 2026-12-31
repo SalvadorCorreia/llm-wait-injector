@@ -13,8 +13,10 @@ export async function bootInjector({
   provider = "",
   payload = "",
   before = "",
+  withDetect = false,
 } = {}) {
   const env = createEnv({ url, storage, fakeTimers: true });
+  if (withDetect) env.load("src/detect.js");
   env.load("src/registry.js", "src/settings.js");
   if (before) env.window.eval(before);
   env.window.eval(`

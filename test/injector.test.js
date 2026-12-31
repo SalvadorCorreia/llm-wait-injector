@@ -273,3 +273,63 @@ describe("injector self-healing", () => {
     ]);
   });
 });
+
+describe("injector debug mode", () => {
+  const attrs = (env) =>
+    Object.fromEntries(
+      [...env.document.documentElement.attributes]
+        .filter((a) => a.name.startsWith("data-llm-wait-"))
+        .map((a) => [a.name.replace("data-llm-wait-", ""), a.value]),
+    );
+
+  const signalProvider = `
+    isGenerating: undefined,
+    generating: [{ selector: "#stop" }],
+    health: [{ selector: "#composer" }],
+  `;
+
+  it("publishes nothing unless debug mode is enabled", async () => {
+    env = await bootInjector();
+    await env.setGenerating(true, 1000);
+
+    expect(attrs(env)).toEqual({});
+  });
+
+  it("publishes the detection state when debug mode is enabled", async () => {
+    env = await bootInjector({
+      before: `window.LLMWaitDebug = true;`,
+      provider: signalProvider,
+      withDetect: true,
+    });
+    env.document.body.innerHTML = `<textarea id="composer"></textarea>`;
+    await env.clock.tickAsync(100);
+
+    expect(attrs(env)).toEqual({
+      provider: "Fake",
+      enabled: "true",
+      raw: "idle",
+      state: "idle",
+      health: "ok",
+    });
+
+    env.document.body.insertAdjacentHTML("beforeend", `<b id="stop">x</b>`);
+    await env.clock.tickAsync(1000);
+
+    expect(attrs(env)).toMatchObject({
+      raw: "generating",
+      state: "mounted",
+      signal: "#stop",
+    });
+  });
+
+  it("clears the attributes when leaving the provider's pages", async () => {
+    env = await bootInjector({ before: `window.LLMWaitDebug = true;` });
+    await env.clock.tickAsync(100);
+    expect(attrs(env).provider).toBe("Fake");
+
+    env.window.history.pushState({}, "", "/settings");
+    await env.clock.tickAsync(1000);
+
+    expect(attrs(env)).toEqual({});
+  });
+});
