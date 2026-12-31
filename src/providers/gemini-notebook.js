@@ -2,11 +2,7 @@ window.GeminiNotebookProvider = {
   name: "Gemini Notebook",
   urlMatch: /notebook\.google\.com\/notebook/,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('button[aria-label="Stop generating"]') !== null
-    );
-  },
+  generating: [{ selector: 'button[aria-label="Stop generating"]' }],
 
   getContainer: () => {
     return document.body;
