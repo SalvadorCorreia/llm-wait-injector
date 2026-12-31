@@ -2,9 +2,7 @@ window.ChatGPTProvider = {
   name: "ChatGPT",
   urlMatch: /chatgpt\.com/,
 
-  isGenerating: () => {
-    return document.querySelector('[data-testid="stop-button"]') !== null;
-  },
+  generating: [{ selector: '[data-testid="stop-button"]' }],
 
   getContainer: () => {
     return document.body;
