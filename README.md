@@ -35,7 +35,12 @@ node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
 
 ## Supported sites
 
-See `providers.json`. Detection is checked three ways:
+See `providers.json`. Claude, Duck.ai, Gemini Notebook, Grok and Perplexity
+are recognised by an English button label, so they are only detected when the
+site's interface is in English. Language-independent signals are welcome; see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+Detection is checked three ways:
 
 - **Unit tests** run every provider against idle and generating DOM fixtures
   on every push and pull request.
