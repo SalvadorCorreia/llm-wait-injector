@@ -67,8 +67,6 @@
 
     isCurrentlyInjecting = true;
 
-    sendMessage({ type: "START_WAIT" });
-
     try {
       const targetElement = currentProvider.getContainer();
       if (!targetElement) {
@@ -87,6 +85,10 @@
       if (window.LLMPayload && typeof window.LLMPayload.mount === "function") {
         window.LLMPayload.mount(payloadContainer, theme);
       }
+
+      // Only start timing once the payload is actually on screen, so a failed
+      // mount never leaves an unmatched START_WAIT behind.
+      sendMessage({ type: "START_WAIT" });
     } catch (e) {
       console.error("Mount error:", e);
       isCurrentlyInjecting = false;
