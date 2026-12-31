@@ -1,11 +1,7 @@
 window.MetaAIProvider = {
   name: "Meta AI",
   urlMatch: /meta\.ai/,
-  isGenerating: () => {
-    return (
-      document.querySelector('[data-testid="composer-stop-button"]') !== null
-    );
-  },
+  generating: [{ selector: '[data-testid="composer-stop-button"]' }],
   getContainer: () => {
     return document.body;
   },
