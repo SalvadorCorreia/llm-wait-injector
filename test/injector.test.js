@@ -121,3 +121,24 @@ describe("injector lifecycle", () => {
     expect(env.root()).toBeNull();
   });
 });
+
+describe("injector navigation races", () => {
+  it("ignores a settings read that finishes after the URL changed", async () => {
+    env = await bootInjector({
+      before: `
+        const get = chrome.storage.local.get;
+        chrome.storage.local.get = (keys) =>
+          new Promise((resolve) => setTimeout(() => resolve(get(keys)), 200));
+      `,
+      url: "https://fake.example/chat",
+    });
+    env.state.generating = true;
+
+    // Leave the chat page while the first settings read is still pending.
+    env.window.history.pushState({}, "", "/settings");
+    env.touch();
+    await env.clock.tickAsync(2000);
+
+    expect(env.root()).toBeNull();
+  });
+});

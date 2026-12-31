@@ -11,6 +11,9 @@
   let mountFailed = false;
   // Date.now() of the current mount, or null when no wait is being timed.
   let waitStartedAt = null;
+  // Incremented on every URL change so a slow settings read for an old URL
+  // cannot overwrite the state of a newer one.
+  let urlChangeId = 0;
 
   function sendMessage(message) {
     try {
@@ -32,6 +35,7 @@
   async function handleUrlChange() {
     if (window.location.href === currentUrl && currentProvider) return;
     currentUrl = window.location.href;
+    const changeId = ++urlChangeId;
 
     if (isCurrentlyInjecting) unmountPayload();
 
@@ -41,10 +45,12 @@
     const provider = window.LLMRegistry.getActiveProvider();
     if (!provider) return;
 
-    isEnabledForProvider = window.LLMSettings
+    const enabled = window.LLMSettings
       ? await window.LLMSettings.isProviderEnabled(provider.name)
       : true;
+    if (changeId !== urlChangeId) return;
 
+    isEnabledForProvider = enabled;
     currentProvider = provider;
     checkGeneratingState();
   }
