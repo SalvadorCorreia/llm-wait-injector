@@ -1,0 +1,120 @@
+name: Live canary
+
+# Sends one short prompt to every provider's real site and checks that the
+# core detects the response. Runs on a self-hosted runner that holds a
+# browser profile signed in to dedicated test accounts (docs/testing.md).
+#
+# Security model:
+# - Never triggered by pull requests, so code from forks cannot reach the
+#   self-hosted runner or its signed-in profile.
+# - The self-hosted job can only read the repository. It uploads a redacted
+#   report; a separate job on a GitHub-hosted runner, the only one allowed
+#   to write issues, turns that report into issues.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: Comma-separated provider ids from providers.json (empty for all)
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: live-canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    name: Run the canary
+    # Forks have neither the runner nor the accounts.
+    if: github.repository == 'SalvadorCorreia/llm-wait-injector'
+    runs-on: [self-hosted, llm-canary]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.run.outcome }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install the Playwright browser
+        run: npx playwright install chromium
+
+      # The input reaches the script as an argument through an environment
+      # variable, never interpolated into the shell; run.mjs rejects ids that
+      # are not in providers.json.
+      - name: Run the canary
+        id: run
+        continue-on-error: true
+        env:
+          PROVIDERS: ${{ inputs.providers }}
+          LLM_WAIT_PROFILE: ${{ vars.LLM_WAIT_PROFILE }}
+          LLM_WAIT_HEADED: ${{ vars.LLM_WAIT_HEADED }}
+        run: |
+          if [ -n "$PROVIDERS" ]; then
+            node e2e/run.mjs --retries 1 --provider "$PROVIDERS"
+          else
+            node e2e/run.mjs --retries 1
+          fi
+
+      # Only the redacted copy leaves the runner (see e2e/lib/report.mjs).
+      - name: Upload the public report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: canary-report
+          path: e2e/artifacts/report.public.json
+          if-no-files-found: error
+          retention-days: 14
+
+  report:
+    name: File issues
+    needs: canary
+    if: always() && needs.canary.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # open, comment on and close canary issues
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the public report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: canary-report
+          path: canary-report
+
+      - name: Open, update or close issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node e2e/report-issues.mjs canary-report/report.public.json
+
+      - name: Fail when a provider failed
+        if: needs.canary.outputs.outcome == 'failure'
+        run: |
+          echo "::error::At least one provider failed the live canary; see the job summary and the canary issues."
+          exit 1

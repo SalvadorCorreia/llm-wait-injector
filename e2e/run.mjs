@@ -301,7 +301,9 @@ async function main() {
 
   const context = await chromium.launchPersistentContext(profileDir, {
     channel: "chromium",
-    headless: !options.headed,
+    // Some sites (Cloudflare-protected ones in particular) refuse headless
+    // browsers; LLM_WAIT_HEADED=1 makes headed the default on a runner.
+    headless: !(options.headed || process.env.LLM_WAIT_HEADED === "1"),
     viewport: { width: 1280, height: 900 },
     args: [
       `--disable-extensions-except=${extensionDir}`,
