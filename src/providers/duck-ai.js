@@ -11,6 +11,9 @@ window.DuckAIProvider = {
     },
   ],
 
+  // The prompt box; if it disappears the page layout changed.
+  health: [{ selector: 'textarea[name="user-prompt"]' }],
+
   getContainer: () => {
     return document.body;
   },
