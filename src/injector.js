@@ -59,9 +59,11 @@
 
     try {
       extAPI.runtime.sendMessage({ type: "START_WAIT" }, () => {
-        let _ = extAPI.runtime.lastError;
+        void extAPI.runtime.lastError;
       });
-    } catch (e) {}
+    } catch (e) {
+      // The extension context can be invalidated after an update.
+    }
 
     try {
       const targetElement = currentProvider.getContainer();
@@ -96,9 +98,11 @@
 
     try {
       extAPI.runtime.sendMessage({ type: "STOP_WAIT" }, () => {
-        let _ = extAPI.runtime.lastError;
+        void extAPI.runtime.lastError;
       });
-    } catch (e) {}
+    } catch (e) {
+      // The extension context can be invalidated after an update.
+    }
 
     if (window.LLMPayload && typeof window.LLMPayload.unmount === "function") {
       try {
@@ -111,7 +115,9 @@
     if (payloadContainer) {
       try {
         payloadContainer.remove();
-      } catch (e) {}
+      } catch (e) {
+        // The node may already be detached by the host page.
+      }
       payloadContainer = null;
     }
   }

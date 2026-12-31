@@ -1,7 +1,7 @@
 const extAPI = typeof browser !== "undefined" ? browser : chrome;
 let activeWaits = {};
 
-extAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
+extAPI.runtime.onMessage.addListener((message, sender) => {
   if (!sender.tab) return;
   const tabId = sender.tab.id;
 
