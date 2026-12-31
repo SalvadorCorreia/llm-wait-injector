@@ -175,6 +175,17 @@
       mountPayload();
     } else if (!committedGenerating && isCurrentlyInjecting) {
       unmountPayload();
+    } else if (
+      isCurrentlyInjecting &&
+      payloadContainer &&
+      !payloadContainer.isConnected
+    ) {
+      // The host page re-rendered and dropped our root mid-generation.
+      // Remount without ending the wait: mountPayload() restarts timing
+      // from generatingSince, so the wait stays a single measurement.
+      waitStartedAt = null;
+      unmountPayload();
+      mountPayload();
     }
   }
 

@@ -254,3 +254,22 @@ describe("injector debouncing", () => {
     expect(env.root()).toBeNull();
   });
 });
+
+describe("injector self-healing", () => {
+  it("remounts when the host page removes the payload root", async () => {
+    env = await bootInjector();
+    await env.setGenerating(true, 1000);
+
+    env.root().remove();
+    await env.clock.tickAsync(100);
+
+    expect(env.root()).not.toBeNull();
+    expect(env.payload.mounts).toBe(2);
+    expect(env.extension.messages).toEqual([]);
+
+    await env.setGenerating(false, 1000);
+    expect(env.extension.messages).toEqual([
+      { type: "WAIT_DONE", durationMs: 1100 },
+    ]);
+  });
+});
