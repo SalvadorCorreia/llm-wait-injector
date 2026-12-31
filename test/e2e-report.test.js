@@ -62,6 +62,16 @@ describe("redactReport", () => {
     );
   });
 
+  it("drops fields that are not explicitly public", () => {
+    const [result] = redactReport({
+      createdAt: "",
+      results: [
+        { provider: "x", name: "X", status: "pass", pageTitle: "Jane" },
+      ],
+    }).results;
+    expect(result).toEqual({ provider: "x", name: "X", status: "pass" });
+  });
+
   it("does not modify the original report", () => {
     redactReport(report);
     expect(report.results[0].details.candidates).toHaveLength(1);
