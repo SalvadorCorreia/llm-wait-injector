@@ -11,6 +11,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { CORE_DIR, loadProviders } from "../scripts/lib/manifest.mjs";
 import { buildExtension } from "./build-extension.mjs";
+import { redactReport } from "./lib/report.mjs";
 import { DEFAULT_PROFILE } from "./profile.mjs";
 import {
   captureSkeleton,
@@ -115,7 +116,7 @@ async function checkProvider(context, provider, site) {
     } catch {
       throw new CanaryFailure(
         "extension-not-active",
-        `The core never activated ${provider.name} on ${page.url()}: the URL may no longer match urlMatch or the manifest patterns.`,
+        `The core never activated ${provider.name}: the URL may no longer match urlMatch or the manifest patterns.`,
         { url: page.url() },
       );
     }
@@ -352,7 +353,14 @@ async function main() {
   const report = { createdAt: new Date().toISOString(), results };
   mkdirSync(path.dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
-  console.log(`Report written to ${reportPath}`);
+  // The public copy is what CI uploads and turns into issues; the full
+  // report (with selector candidates) never leaves this machine.
+  const publicPath = reportPath.replace(/\.json$/, "") + ".public.json";
+  writeFileSync(
+    publicPath,
+    JSON.stringify(redactReport(report), null, 2) + "\n",
+  );
+  console.log(`Report written to ${reportPath} (public copy: ${publicPath})`);
 
   process.exitCode = results.some((r) => r.status === "fail") ? 1 : 0;
 }

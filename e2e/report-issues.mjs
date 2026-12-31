@@ -3,7 +3,9 @@
 // per failing provider (commented on while it keeps failing) that is closed
 // automatically once the provider passes again.
 //
-//   node e2e/report-issues.mjs [path/to/report.json] [--dry-run]
+//   node e2e/report-issues.mjs [path/to/report.public.json] [--dry-run]
+//
+// CI passes the redacted public report (see e2e/lib/report.mjs).
 //
 // Text that comes from the tested websites (URLs, selector candidates) is
 // untrusted: it only ever appears inside code spans or fenced code blocks,
@@ -67,6 +69,11 @@ export function failureBody(result, url) {
       "",
       codeBlock(candidates.slice(0, 50)),
     );
+  } else if (result.details?.candidateCount) {
+    lines.push(
+      "",
+      `${result.details.candidateCount} selector candidates were recorded in the full report on the canary machine (\`e2e/artifacts/report.json\`); they are not published because they come from signed-in pages.`,
+    );
   }
   lines.push(
     "",
@@ -128,7 +135,7 @@ function main() {
     options: { "dry-run": { type: "boolean", default: false } },
   });
   const reportPath = path.resolve(
-    positionals[0] || "e2e/artifacts/report.json",
+    positionals[0] || "e2e/artifacts/report.public.json",
   );
   const { results } = JSON.parse(readFileSync(reportPath, "utf8"));
   const url = runUrl();
