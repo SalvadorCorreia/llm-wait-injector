@@ -32,6 +32,10 @@ jobs:
     # Forks have neither the runner nor the accounts.
     if: github.repository == 'SalvadorCorreia/llm-wait-injector'
     runs-on: [self-hosted, llm-canary]
+    # Configure this environment to allow the main branch only: a manual
+    # run started from another branch (possibly with an edited workflow)
+    # then never reaches the self-hosted runner. docs/testing.md explains.
+    environment: canary
     timeout-minutes: 60
     permissions:
       contents: read
