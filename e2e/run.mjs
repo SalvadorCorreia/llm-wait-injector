@@ -65,6 +65,7 @@ const artifactsDir = path.join(CORE_DIR, "e2e/artifacts");
 const reportPath = path.resolve(
   options.report || path.join(artifactsDir, "report.json"),
 );
+const publicReportPath = reportPath.replace(/\.json$/, "") + ".public.json";
 
 class CanaryFailure extends Error {
   constructor(reason, message, details = {}) {
@@ -296,7 +297,21 @@ function writeFixtures(result) {
   }
 }
 
+/** Writes the full (local) report and its redacted public copy. */
+function writeReport(createdAt, results) {
+  const report = { createdAt, results };
+  mkdirSync(path.dirname(reportPath), { recursive: true });
+  writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+  // The public copy is what CI uploads and turns into issues; the full
+  // report (with selector candidates) never leaves this machine.
+  writeFileSync(
+    publicReportPath,
+    JSON.stringify(redactReport(report), null, 2) + "\n",
+  );
+}
+
 async function main() {
+  const createdAt = new Date().toISOString();
   const extensionDir = buildExtension();
   mkdirSync(profileDir, { recursive: true });
   mkdirSync(artifactsDir, { recursive: true });
@@ -349,22 +364,18 @@ async function main() {
       for (const warning of result.warnings || [])
         console.log(`     ${warning}`);
       results.push(result);
+      // After every provider, so a run that is cut short (a CI timeout, a
+      // crashed browser) still reports the sites it reached.
+      writeReport(createdAt, results);
     }
   } finally {
     await context.close();
   }
 
-  const report = { createdAt: new Date().toISOString(), results };
-  mkdirSync(path.dirname(reportPath), { recursive: true });
-  writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
-  // The public copy is what CI uploads and turns into issues; the full
-  // report (with selector candidates) never leaves this machine.
-  const publicPath = reportPath.replace(/\.json$/, "") + ".public.json";
-  writeFileSync(
-    publicPath,
-    JSON.stringify(redactReport(report), null, 2) + "\n",
+  writeReport(createdAt, results);
+  console.log(
+    `Report written to ${reportPath} (public copy: ${publicReportPath})`,
   );
-  console.log(`Report written to ${reportPath} (public copy: ${publicPath})`);
 
   process.exitCode = results.some((r) => r.status === "fail") ? 1 : 0;
 }
