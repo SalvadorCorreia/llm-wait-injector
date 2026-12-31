@@ -2,12 +2,14 @@ window.DuckAIProvider = {
   name: "Duck.ai",
   urlMatch: /duck\.ai/,
 
-  isGenerating: () => {
-    const stopButton = document.querySelector(
-      'button[aria-label="Stop generating"]',
-    );
-    return stopButton !== null && stopButton.getAttribute("tabindex") === "0";
-  },
+  // Only a focusable (tabindex="0") stop button counts, as the previous
+  // implementation required.
+  generating: [
+    {
+      selector: 'button[aria-label="Stop generating"]',
+      attributes: { tabindex: "0" },
+    },
+  ],
 
   getContainer: () => {
     return document.body;
