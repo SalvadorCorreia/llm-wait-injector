@@ -41,6 +41,16 @@ describe("injector lifecycle", () => {
     ]);
   });
 
+  it("treats a truthy isGenerating() result as generating", async () => {
+    env = await bootInjector({
+      provider: `isGenerating: () =>
+        window.__state.generating ? document.body : null,`,
+    });
+
+    await env.setGenerating(true, 1000);
+    expect(env.root()).not.toBeNull();
+  });
+
   it("does not report a wait when the container is missing", async () => {
     env = await bootInjector();
     env.state.container = null;

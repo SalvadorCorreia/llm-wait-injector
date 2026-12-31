@@ -182,7 +182,8 @@
 
   function readGenerating() {
     try {
-      return currentProvider.isGenerating() === true;
+      // Truthy, not strictly true: legacy providers may return an element.
+      return Boolean(currentProvider.isGenerating());
     } catch (e) {
       if (!checkErrorLogged) {
         checkErrorLogged = true;
