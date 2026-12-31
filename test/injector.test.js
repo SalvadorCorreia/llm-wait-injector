@@ -17,6 +17,29 @@ describe("injector lifecycle", () => {
     expect(env.payload.unmounts).toBe(1);
   });
 
+  it("reports the duration of each wait once it ends", async () => {
+    env = await bootInjector();
+
+    await env.setGenerating(true, 5000);
+    expect(env.extension.messages).toEqual([]);
+
+    await env.setGenerating(false, 0);
+    expect(env.extension.messages).toEqual([
+      { type: "WAIT_DONE", durationMs: 5000 },
+    ]);
+  });
+
+  it("reports a running wait when the page is hidden for good", async () => {
+    env = await bootInjector();
+    await env.setGenerating(true, 3000);
+
+    env.window.dispatchEvent(new env.window.Event("pagehide"));
+
+    expect(env.extension.messages).toEqual([
+      { type: "WAIT_DONE", durationMs: 3000 },
+    ]);
+  });
+
   it("does not report a wait when the container is missing", async () => {
     env = await bootInjector();
     env.state.container = null;
@@ -24,7 +47,7 @@ describe("injector lifecycle", () => {
     await env.setGenerating(true, 1000);
 
     expect(env.root()).toBeNull();
-    expect(env.messageTypes()).not.toContain("START_WAIT");
+    expect(env.messageTypes()).toEqual([]);
   });
 
   it("does not report a wait when the payload throws on mount", async () => {
@@ -37,7 +60,7 @@ describe("injector lifecycle", () => {
     await env.setGenerating(true, 1000);
 
     expect(env.root()).toBeNull();
-    expect(env.messageTypes()).not.toContain("START_WAIT");
+    expect(env.messageTypes()).toEqual([]);
     expect(errors.length).toBe(1);
   });
 

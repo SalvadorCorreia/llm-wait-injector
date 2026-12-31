@@ -69,7 +69,12 @@ export function createExtensionApi(initialStorage = {}) {
     },
   };
 
-  return { api, store, messages };
+  /** Delivers a message to background listeners with an explicit sender. */
+  const deliver = (message, sender = { tab: { id: 1 } }) => {
+    for (const listener of messageListeners) listener(message, sender);
+  };
+
+  return { api, store, messages, deliver };
 }
 
 /**

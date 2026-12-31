@@ -9,6 +9,8 @@
   // re-add our root on every DOM mutation, which re-triggers the observer and
   // freezes the page, so we wait for the next generation instead.
   let mountFailed = false;
+  // Date.now() of the current mount, or null when no wait is being timed.
+  let waitStartedAt = null;
 
   function sendMessage(message) {
     try {
@@ -18,6 +20,13 @@
     } catch (e) {
       // The extension context can be invalidated after an update.
     }
+  }
+
+  function reportWaitDone() {
+    if (waitStartedAt === null) return;
+    const durationMs = Date.now() - waitStartedAt;
+    waitStartedAt = null;
+    sendMessage({ type: "WAIT_DONE", durationMs });
   }
 
   async function handleUrlChange() {
@@ -93,9 +102,8 @@
         window.LLMPayload.mount(payloadContainer, theme);
       }
 
-      // Only start timing once the payload is actually on screen, so a failed
-      // mount never leaves an unmatched START_WAIT behind.
-      sendMessage({ type: "START_WAIT" });
+      // Only start timing once the payload is actually on screen.
+      waitStartedAt = Date.now();
     } catch (e) {
       console.error("Mount error:", e);
       isCurrentlyInjecting = false;
@@ -110,7 +118,7 @@
   function unmountPayload() {
     isCurrentlyInjecting = false;
 
-    sendMessage({ type: "STOP_WAIT" });
+    reportWaitDone();
 
     if (window.LLMPayload && typeof window.LLMPayload.unmount === "function") {
       try {
@@ -153,6 +161,11 @@
   };
 
   window.addEventListener("popstate", handleUrlChange);
+
+  // Best effort: report a wait that is still running when the tab closes.
+  window.addEventListener("pagehide", () => {
+    if (isCurrentlyInjecting) reportWaitDone();
+  });
 
   handleUrlChange();
 
