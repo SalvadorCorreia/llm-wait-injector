@@ -23,7 +23,7 @@ describe("injector lifecycle", () => {
     await env.setGenerating(true, 5000);
     expect(env.extension.messages).toEqual([]);
 
-    await env.setGenerating(false, 0);
+    await env.setGenerating(false, 1000);
     expect(env.extension.messages).toEqual([
       { type: "WAIT_DONE", durationMs: 5000 },
     ]);
@@ -31,10 +31,11 @@ describe("injector lifecycle", () => {
 
   it("reports a running wait when the page is hidden for good", async () => {
     env = await bootInjector();
-    await env.setGenerating(true, 3000);
+    await env.setGenerating(true, 3050);
 
     env.window.dispatchEvent(new env.window.Event("pagehide"));
 
+    // Generation is first noticed by the coalesced check 50ms in.
     expect(env.extension.messages).toEqual([
       { type: "WAIT_DONE", durationMs: 3000 },
     ]);
@@ -111,14 +112,70 @@ describe("injector lifecycle", () => {
     expect(env.root()).toBeNull();
   });
 
-  it("unmounts when an SPA navigation leaves the chat page", async () => {
+  it("notices an SPA navigation on the next DOM change", async () => {
     env = await bootInjector();
     await env.setGenerating(true, 1000);
 
     env.window.history.pushState({}, "", "/settings");
-    await env.clock.tickAsync(0);
+    env.touch();
+    await env.clock.tickAsync(60);
 
     expect(env.root()).toBeNull();
+  });
+
+  it("notices an SPA navigation through polling when the DOM is quiet", async () => {
+    env = await bootInjector();
+    await env.setGenerating(true, 1000);
+
+    env.window.history.pushState({}, "", "/settings");
+    await env.clock.tickAsync(1000);
+
+    expect(env.root()).toBeNull();
+  });
+
+  it("re-detects the provider after navigating back to a chat", async () => {
+    env = await bootInjector({ url: "https://fake.example/settings" });
+    env.state.generating = true;
+
+    env.window.history.pushState({}, "", "/chat");
+    await env.clock.tickAsync(1500);
+
+    expect(env.root()).not.toBeNull();
+  });
+});
+
+describe("injector change detection", () => {
+  it("coalesces a burst of DOM mutations into a single check", async () => {
+    env = await bootInjector({
+      provider: `isGenerating: () => {
+        window.__checks = (window.__checks || 0) + 1;
+        return false;
+      },`,
+    });
+    env.window.__checks = 0;
+
+    for (let i = 0; i < 100; i++) env.touch();
+    await env.clock.tickAsync(60);
+
+    expect(env.window.__checks).toBe(1);
+  });
+
+  it("ignores attribute changes no signal can depend on", async () => {
+    env = await bootInjector({
+      provider: `isGenerating: () => {
+        window.__checks = (window.__checks || 0) + 1;
+        return false;
+      },`,
+    });
+    env.window.__checks = 0;
+
+    env.document.body.setAttribute("data-scroll-position", "120");
+    await env.clock.tickAsync(60);
+    expect(env.window.__checks).toBe(0);
+
+    env.document.body.setAttribute("aria-label", "Stop");
+    await env.clock.tickAsync(60);
+    expect(env.window.__checks).toBe(1);
   });
 });
 

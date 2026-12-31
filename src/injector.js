@@ -1,5 +1,27 @@
 (function initInjector() {
   const extAPI = typeof browser !== "undefined" ? browser : chrome;
+
+  // Mutations are batched into one check per window; streaming responses
+  // otherwise trigger a check for every rendered token.
+  const CHECK_COALESCE_MS = 50;
+  // Safety net for changes no observer reports (and for throttled tabs).
+  const POLL_INTERVAL_MS = 1000;
+  // Only attributes that detection signals can depend on.
+  const OBSERVED_ATTRIBUTES = [
+    "aria-busy",
+    "aria-hidden",
+    "aria-label",
+    "class",
+    "d",
+    "data-state",
+    "data-testid",
+    "disabled",
+    "hidden",
+    "inert",
+    "style",
+    "tabindex",
+  ];
+
   let isCurrentlyInjecting = false;
   let payloadContainer = null;
   let currentProvider = null;
@@ -11,6 +33,7 @@
   let mountFailed = false;
   // Date.now() of the current mount, or null when no wait is being timed.
   let waitStartedAt = null;
+  let checkTimer = null;
   // Incremented on every URL change so a slow settings read for an old URL
   // cannot overwrite the state of a newer one.
   let urlChangeId = 0;
@@ -33,7 +56,7 @@
   }
 
   async function handleUrlChange() {
-    if (window.location.href === currentUrl && currentProvider) return;
+    if (window.location.href === currentUrl) return;
     currentUrl = window.location.href;
     const changeId = ++urlChangeId;
 
@@ -53,6 +76,22 @@
     isEnabledForProvider = enabled;
     currentProvider = provider;
     checkGeneratingState();
+  }
+
+  function runCheck() {
+    if (window.location.href !== currentUrl) {
+      handleUrlChange();
+    } else {
+      checkGeneratingState();
+    }
+  }
+
+  function scheduleCheck() {
+    if (checkTimer !== null) return;
+    checkTimer = setTimeout(() => {
+      checkTimer = null;
+      runCheck();
+    }, CHECK_COALESCE_MS);
   }
 
   function checkGeneratingState() {
@@ -154,19 +193,14 @@
     }
   });
 
-  const originalPushState = history.pushState;
-  history.pushState = function () {
-    originalPushState.apply(this, arguments);
-    handleUrlChange();
-  };
-
-  const originalReplaceState = history.replaceState;
-  history.replaceState = function () {
-    originalReplaceState.apply(this, arguments);
-    handleUrlChange();
-  };
-
-  window.addEventListener("popstate", handleUrlChange);
+  // Content scripts run in an isolated world, so wrapping history.pushState
+  // here would never see the page's own router calls. Instead, every
+  // coalesced check compares the URL, the Navigation API (where available)
+  // reports same-document navigations, and the poll below catches the rest.
+  window.addEventListener("popstate", scheduleCheck);
+  if (window.navigation && window.navigation.addEventListener) {
+    window.navigation.addEventListener("currententrychange", scheduleCheck);
+  }
 
   // Best effort: report a wait that is still running when the tab closes.
   window.addEventListener("pagehide", () => {
@@ -175,31 +209,20 @@
 
   handleUrlChange();
 
-  const observer = new MutationObserver(() => {
-    checkGeneratingState();
-  });
+  const observer = new MutationObserver(scheduleCheck);
 
-  observer.observe(document.body, {
+  observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
+    attributeFilter: OBSERVED_ATTRIBUTES,
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      checkGeneratingState();
-    }
+    if (document.visibilityState === "visible") scheduleCheck();
   });
 
-  window.addEventListener("focus", () => {
-    checkGeneratingState();
-  });
+  window.addEventListener("focus", scheduleCheck);
 
-  setInterval(() => {
-    if (window.location.href !== currentUrl) {
-      handleUrlChange();
-    } else {
-      checkGeneratingState();
-    }
-  }, 2000);
+  setInterval(runCheck, POLL_INTERVAL_MS);
 })();
