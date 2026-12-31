@@ -68,8 +68,8 @@
       "id": "microsoft-copilot",
       "name": "Microsoft Copilot",
       "script": "src/providers/microsoft-copilot.js",
-      "matches": ["*://copilot.microsoft.com/*"],
-      "chatUrl": "https://copilot.microsoft.com/"
+      "matches": ["*://copilot.microsoft.com/*", "*://copilot.com/*"],
+      "chatUrl": "https://copilot.com/"
     },
     {
       "id": "perplexity",

@@ -1,6 +1,7 @@
 window.MicrosoftCopilotProvider = {
   name: "Microsoft Copilot",
-  urlMatch: /copilot\.microsoft\.com/,
+  // copilot.microsoft.com now redirects to copilot.com; match both.
+  urlMatch: /^https:\/\/(?:copilot\.microsoft\.com|copilot\.com)\//,
 
   generating: [{ selector: '[data-testid="stop-button"]' }],
 

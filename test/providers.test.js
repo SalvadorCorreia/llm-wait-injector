@@ -136,3 +136,20 @@ describe("matchPatternToRegExp", () => {
     expect(matchPatternToRegExp(pattern).test(url)).toBe(expected);
   });
 });
+
+describe("Microsoft Copilot URLs", () => {
+  it.each([
+    ["https://copilot.microsoft.com/chats/1", true],
+    ["https://copilot.com/", true],
+    ["https://notcopilot.com/", false],
+    ["https://copilot.com.evil.example/", false],
+  ])("%s is matched: %s", (url, expected) => {
+    env = createEnv({ url });
+    env.load(
+      "src/detect.js",
+      "src/registry.js",
+      "src/providers/microsoft-copilot.js",
+    );
+    expect(Boolean(env.window.LLMRegistry.getActiveProvider())).toBe(expected);
+  });
+});
