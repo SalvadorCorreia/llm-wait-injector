@@ -39,9 +39,10 @@ See `providers.json`. Detection is checked three ways:
 
 - **Unit tests** run every provider against idle and generating DOM fixtures
   on every push and pull request.
-- **The live canary** sends a short prompt to every real site each week and
-  opens a GitHub issue labelled `canary` when detection breaks. Open
-  `canary` issues are the current list of known-broken sites.
+- **The live canary** sends a short prompt to the real sites and checks that
+  the response is detected. Maintainers can schedule it; it reports failures
+  as GitHub issues in a private repository, because it runs with signed-in
+  test accounts.
 - **Health signals** let a provider declare what its idle page must contain,
   so a redesign is flagged before users notice.
 

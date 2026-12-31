@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 export const LABEL = "canary";
 
-export const issueTitle = (name) => `Canary: ${name} detection is failing`;
+export const issueTitle = (name) => `Canary: ${name} check is failing`;
 
 /** Inline code span that cannot be broken out of. */
 export function code(value) {
@@ -77,7 +77,8 @@ export function failureBody(result, url) {
   }
   lines.push(
     "",
-    "See `docs/testing.md` for how to reproduce this locally and refresh the fixtures.",
+    // Absolute: issues are filed in the private repository that runs the canary.
+    "See [docs/testing.md](https://github.com/SalvadorCorreia/llm-wait-injector/blob/main/docs/testing.md) for how to reproduce this locally and refresh the fixtures.",
   );
   return lines.join("\n") + "\n";
 }

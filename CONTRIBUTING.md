@@ -35,9 +35,9 @@ The pull request template repeats this checklist.
 ## Fixing a broken provider
 
 A provider usually breaks because the site renamed or restructured its stop
-button. The `canary` issue for the site lists the reason; when you run the
-canary yourself, the local report also lists the controls that appeared
-after the prompt was sent, which usually include the new stop button.
+button. When you run the live canary, its local report lists the controls
+that appeared after the prompt was sent, which usually include the new stop
+button.
 
 1. Reproduce it: `npm run e2e -- --provider <id> --headed`
    (setup in [docs/testing.md](docs/testing.md)).
@@ -47,7 +47,7 @@ after the prompt was sent, which usually include the new stop button.
 4. Refresh the fixtures from the live site:
    `npm run e2e -- --provider <id> --capture-fixtures`, then review the
    diff in `test/fixtures/<id>/`.
-5. `npm run check`, then open a pull request that links the `canary` issue.
+5. `npm run check`, then open a pull request that links the issue it fixes.
 
 ## Adding a provider
 

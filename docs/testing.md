@@ -51,7 +51,7 @@ that extension, sends the prompt from `e2e/sites.json` and checks that:
 3. Run `npm run e2e`.
 
 Automating a site's consumer interface may be against its terms of service.
-Keep runs infrequent (the CI schedule is weekly) and check each site's terms
+Keep runs infrequent (weekly is plenty) and check each site's terms
 for your accounts.
 
 ### Options
@@ -99,20 +99,33 @@ uploaded.
 
 ## Running the canary in CI
 
-`.github/workflows/canary.yml` runs the canary every Monday and on demand
-(**Actions → Live canary → Run workflow**, optionally with provider ids). It
-needs a self-hosted runner, because the browser profile holds signed-in
-sessions that must not leave your control.
+The canary needs a self-hosted runner, because its browser profile holds
+signed-in sessions that must not leave your control. This repository is
+public, so the runner must **not** be registered here:
+
+> **Never add a self-hosted runner to a public repository.** For a pull
+> request from a fork, GitHub runs the workflow files _from the fork_. Anyone
+> could edit a workflow to use the runner's label and execute code next to the
+> signed-in profile. Omitting the `pull_request` trigger from the canary or
+> protecting an environment does not help, since the attacker's version simply
+> leaves them out. GitHub
+> [advises against it](https://docs.github.com/en/actions/reference/security/secure-use)
+> for the same reason.
+
+Instead, `.github/workflows/canary.yml` can only be called by another
+workflow. A small **private** repository, which nobody can fork or open pull
+requests against, owns the runner and the schedule.
 
 ### Security model
 
-- The workflow has no `pull_request` trigger, so code from pull requests
-  never runs on the self-hosted runner.
-- The self-hosted job runs in the `canary` environment, restricted to the
-  `main` branch, so manual runs from other branches cannot reach it.
-- The self-hosted job's token can only read the repository. It uploads the
-  redacted report; a separate job on a GitHub-hosted runner holds the
-  `issues: write` permission and files the issues.
+- The runner belongs to a private repository, so pull requests to this one
+  cannot reach it.
+- It only runs code from this repository's `main` branch and its locked npm
+  dependencies, installed without install scripts. Anyone who can push to
+  `main` can therefore run code on it: protect the branch.
+- The self-hosted job's token can only read. It uploads the redacted report;
+  a separate job on a GitHub-hosted runner holds the `issues: write`
+  permission and files the issues in the private repository.
 - Text taken from the tested sites only reaches issues inside unbreakable
   code spans and fences, and is passed to `gh` through stdin, never a shell.
 - Every action is pinned to a full commit SHA and every container image to
@@ -120,22 +133,51 @@ sessions that must not leave your control.
 
 ### Setup
 
-1. Use a dedicated machine, VM or at least a dedicated OS user for the
-   runner. Do not share it with other repositories.
-2. [Add a self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/adding-self-hosted-runners)
-   to this repository with the extra label `llm-canary`.
-3. As the runner's user, install Playwright's system dependencies once
-   (`npx playwright install-deps chromium`, needs sudo), then run
-   `npm ci && npm run e2e:login` to create and sign in the profile.
-4. Create the `canary` environment (**Settings → Environments**) and, under
-   **Deployment branches and tags**, allow `main` only. Add environment
-   variables:
+1. Create a private repository, for example `llm-wait-canary`, with this
+   file as `.github/workflows/canary.yml`:
+
+   ```yaml
+   name: Live canary
+
+   on:
+     schedule:
+       - cron: "17 6 * * 1" # Mondays 06:17 UTC
+     workflow_dispatch:
+       inputs:
+         providers:
+           description: Comma-separated provider ids (empty for all)
+           default: ""
+
+   permissions: {}
+
+   jobs:
+     canary:
+       permissions:
+         contents: read
+         issues: write # open, comment on and close canary issues
+       # The called workflow checks out main as well, so pinning a commit
+       # here would only pin half of it.
+       uses: SalvadorCorreia/llm-wait-injector/.github/workflows/canary.yml@main # zizmor: ignore[unpinned-uses]
+       with:
+         providers: ${{ inputs.providers || '' }}
+         profile: ${{ vars.LLM_WAIT_PROFILE }}
+         headed: ${{ vars.LLM_WAIT_HEADED == '1' }}
+   ```
+
+2. Prepare a dedicated machine, VM or at least a dedicated OS user, and
+   [add it as a self-hosted runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
+   to the **private** repository with the extra label `llm-canary`.
+3. As the runner's user, clone this repository, install Playwright's system
+   dependencies once (`npx playwright install-deps chromium`, needs sudo),
+   then run `npm ci && npx playwright install chromium && npm run e2e:login`
+   to create and sign in the profile.
+4. In the private repository, add the variables (**Settings → Secrets and
+   variables → Actions → Variables**):
    - `LLM_WAIT_PROFILE`: absolute path of the profile from step 3.
    - `LLM_WAIT_HEADED`: `1` if the runner has a display (or runs under
      `xvfb-run`), which helps with sites that block headless browsers.
-5. Run the workflow once by hand to check the setup.
+5. Run the workflow once by hand (**Actions → Live canary → Run workflow**)
+   to check the setup.
 
 Sessions expire. When a site starts failing with `composer-not-found` or
-`blocked`, sign in again with `npm run e2e:login` on the runner. GitHub
-also disables scheduled workflows in public repositories after 60 days
-without activity; re-enable it from the Actions tab if that happens.
+`blocked`, sign in again with `npm run e2e:login` on the runner.

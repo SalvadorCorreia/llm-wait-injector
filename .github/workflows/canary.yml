@@ -1,42 +1,46 @@
 name: Live canary
 
 # Sends one short prompt to every provider's real site and checks that the
-# core detects the response. Runs on a self-hosted runner that holds a
-# browser profile signed in to dedicated test accounts (docs/testing.md).
+# core detects the response. It needs a self-hosted runner that holds a
+# browser profile signed in to dedicated test accounts.
 #
-# Security model:
-# - Never triggered by pull requests, so code from forks cannot reach the
-#   self-hosted runner or its signed-in profile.
-# - The self-hosted job can only read the repository. It uploads a redacted
-#   report; a separate job on a GitHub-hosted runner, the only one allowed
-#   to write issues, turns that report into issues.
+# Security model (docs/testing.md has the details and the setup):
+# - Never register a self-hosted runner on this repository. It is public, and
+#   a pull request from a fork runs the fork's own version of the workflow
+#   files, so anyone could point a job at the runner. Nothing written in this
+#   file can prevent that.
+# - This workflow is therefore only callable (workflow_call). A small private
+#   repository owns the schedule and the runner and calls it.
+# - The self-hosted job can only read. It uploads a redacted report; a
+#   separate job on a GitHub-hosted runner, the only one allowed to write
+#   issues, files them in the calling (private) repository.
 on:
-  schedule:
-    - cron: "17 6 * * 1" # Mondays 06:17 UTC
-  workflow_dispatch:
+  workflow_call:
     inputs:
       providers:
         description: Comma-separated provider ids from providers.json (empty for all)
-        required: false
+        type: string
         default: ""
+      profile:
+        description: Absolute path of the signed-in browser profile on the runner
+        type: string
+        required: true
+      headed:
+        description: Show the browser (the runner needs a display or xvfb)
+        type: boolean
+        default: false
 
 permissions: {}
-
-concurrency:
-  group: live-canary
-  cancel-in-progress: false
 
 jobs:
   canary:
     name: Run the canary
-    # Forks have neither the runner nor the accounts.
-    if: github.repository == 'SalvadorCorreia/llm-wait-injector'
     runs-on: [self-hosted, llm-canary]
-    # Configure this environment to allow the main branch only: a manual
-    # run started from another branch (possibly with an edited workflow)
-    # then never reaches the self-hosted runner. docs/testing.md explains.
-    environment: canary
     timeout-minutes: 60
+    # One browser profile, so one run at a time.
+    concurrency:
+      group: live-canary
+      cancel-in-progress: false
     permissions:
       contents: read
     outputs:
@@ -45,6 +49,9 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The github context is the caller's, so name this repository.
+          repository: SalvadorCorreia/llm-wait-injector
+          ref: main
           persist-credentials: false
 
       - name: Set up Node.js
@@ -58,16 +65,16 @@ jobs:
       - name: Install the Playwright browser
         run: npx playwright install chromium
 
-      # The input reaches the script as an argument through an environment
-      # variable, never interpolated into the shell; run.mjs rejects ids that
-      # are not in providers.json.
+      # Inputs reach the script through environment variables, never
+      # interpolated into the shell; run.mjs rejects ids that are not in
+      # providers.json.
       - name: Run the canary
         id: run
         continue-on-error: true
         env:
           PROVIDERS: ${{ inputs.providers }}
-          LLM_WAIT_PROFILE: ${{ vars.LLM_WAIT_PROFILE }}
-          LLM_WAIT_HEADED: ${{ vars.LLM_WAIT_HEADED }}
+          LLM_WAIT_PROFILE: ${{ inputs.profile }}
+          LLM_WAIT_HEADED: ${{ inputs.headed && '1' || '0' }}
         run: |
           if [ -n "$PROVIDERS" ]; then
             node e2e/run.mjs --retries 1 --provider "$PROVIDERS"
@@ -98,6 +105,9 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The github context is the caller's, so name this repository.
+          repository: SalvadorCorreia/llm-wait-injector
+          ref: main
           persist-credentials: false
 
       - name: Set up Node.js
