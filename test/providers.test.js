@@ -176,6 +176,30 @@ describe("Microsoft Copilot URLs", () => {
   });
 });
 
+describe("Gemini in other languages", () => {
+  const gemini = providers.find((p) => p.id === "gemini");
+  // Label seen live with the pt-PT interface.
+  const portuguese = readFixture("gemini", "generating").replace(
+    'aria-label="Stop response"',
+    'aria-label="Parar resposta"',
+  );
+
+  it("is generating when the stop button's label is translated", () => {
+    expect(portuguese).toContain("Parar resposta");
+    const [provider] = loadProvider(gemini, portuguese);
+    expect(provider.isGenerating()).toBe(true);
+  });
+
+  it("is idle once the button is the send button again", () => {
+    const idle = portuguese
+      .replace('ng-star-inserted stop"', 'ng-star-inserted submit"')
+      .replace("Parar resposta", "Enviar mensagem");
+    expect(idle).toContain('ng-star-inserted submit"');
+    const [provider] = loadProvider(gemini, idle);
+    expect(provider.isGenerating()).toBe(false);
+  });
+});
+
 describe("dev/prompt_template.md", () => {
   it("quotes the current Claude provider as its reference", () => {
     const template = readFileSync(

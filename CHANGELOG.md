@@ -39,6 +39,7 @@ should read the upgrade notes before updating the `core/` submodule.
 - A payload that fails to mount no longer starts a wait that never ends.
 - The wrong provider could become active when a page's URL mentioned
   another site, for example a search for `chatgpt.com` on Perplexity.
+- Gemini is detected in every interface language, not only in English.
 - Microsoft Copilot: `copilot.com` is matched as well, since
   `copilot.microsoft.com` now redirects there.
 
