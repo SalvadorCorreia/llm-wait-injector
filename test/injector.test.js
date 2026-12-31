@@ -27,6 +27,42 @@ describe("injector lifecycle", () => {
     expect(env.messageTypes()).not.toContain("START_WAIT");
   });
 
+  it("does not report a wait when the payload throws on mount", async () => {
+    env = await bootInjector({
+      payload: `mount() { throw new Error("boom"); },`,
+    });
+    const errors = [];
+    env.window.console.error = (...args) => errors.push(args);
+
+    await env.setGenerating(true, 1000);
+
+    expect(env.root()).toBeNull();
+    expect(env.messageTypes()).not.toContain("START_WAIT");
+    expect(errors.length).toBe(1);
+  });
+
+  it("retries a failed mount on the next generation", async () => {
+    env = await bootInjector({
+      payload: `failNext: true,
+        mount(container) {
+          this.mounts++;
+          if (this.failNext) {
+            this.failNext = false;
+            throw new Error("boom");
+          }
+        },`,
+    });
+    env.window.console.error = () => {};
+
+    await env.setGenerating(true, 1000);
+    expect(env.root()).toBeNull();
+
+    await env.setGenerating(false, 1000);
+    await env.setGenerating(true, 1000);
+    expect(env.root()).not.toBeNull();
+    expect(env.payload.mounts).toBe(2);
+  });
+
   it("does not mount on pages the provider does not match", async () => {
     env = await bootInjector({ url: "https://fake.example/settings" });
 

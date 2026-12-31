@@ -5,6 +5,10 @@
   let currentProvider = null;
   let currentUrl = "";
   let isEnabledForProvider = true;
+  // Set when the payload throws while mounting. Retrying would remove and
+  // re-add our root on every DOM mutation, which re-triggers the observer and
+  // freezes the page, so we wait for the next generation instead.
+  let mountFailed = false;
 
   function sendMessage(message) {
     try {
@@ -23,6 +27,7 @@
     if (isCurrentlyInjecting) unmountPayload();
 
     currentProvider = null;
+    mountFailed = false;
 
     const provider = window.LLMRegistry.getActiveProvider();
     if (!provider) return;
@@ -44,7 +49,9 @@
     try {
       const isGenerating = currentProvider.isGenerating();
 
-      if (isGenerating && !isCurrentlyInjecting) {
+      if (!isGenerating) mountFailed = false;
+
+      if (isGenerating && !isCurrentlyInjecting && !mountFailed) {
         mountPayload();
       } else if (!isGenerating && isCurrentlyInjecting) {
         unmountPayload();
@@ -92,6 +99,7 @@
     } catch (e) {
       console.error("Mount error:", e);
       isCurrentlyInjecting = false;
+      mountFailed = true;
       if (payloadContainer) {
         payloadContainer.remove();
         payloadContainer = null;
