@@ -133,6 +133,24 @@ describe("injector lifecycle", () => {
     expect(env.root()).toBeNull();
   });
 
+  it("keeps a running wait across navigations within the provider", async () => {
+    env = await bootInjector();
+    await env.setGenerating(true, 50);
+
+    // The site moves from the new-chat page to the conversation's own URL
+    // as the response starts streaming.
+    env.window.history.pushState({}, "", "/chat/123");
+    env.touch();
+    await env.clock.tickAsync(2000);
+    expect(env.root()).not.toBeNull();
+
+    await env.setGenerating(false, 2000);
+    expect(env.payload.mounts).toBe(1);
+    expect(env.extension.messages).toEqual([
+      { type: "WAIT_DONE", durationMs: 2050 },
+    ]);
+  });
+
   it("re-detects the provider after navigating back to a chat", async () => {
     env = await bootInjector({ url: "https://fake.example/settings" });
     env.state.generating = true;

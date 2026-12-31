@@ -135,6 +135,15 @@
     currentUrl = window.location.href;
     const changeId = ++urlChangeId;
 
+    // Chat sites navigate as a response starts (for example from "/" to
+    // "/c/<id>" on the first prompt). Staying on the same provider must not
+    // reset anything, or detection goes blind exactly when generation starts.
+    const nextProvider = window.LLMRegistry.getActiveProvider();
+    if (currentProvider && nextProvider === currentProvider) {
+      checkGeneratingState();
+      return;
+    }
+
     if (isCurrentlyInjecting) unmountPayload();
 
     currentProvider = null;
@@ -142,7 +151,7 @@
     resetState();
     publishDebugState(false);
 
-    const provider = window.LLMRegistry.getActiveProvider();
+    const provider = nextProvider;
     if (!provider) return;
 
     const enabled = window.LLMSettings
