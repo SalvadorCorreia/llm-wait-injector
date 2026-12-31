@@ -2,11 +2,8 @@ window.GeminiProvider = {
   name: "Gemini",
   urlMatch: /gemini\.google\.com/,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('button[aria-label="Stop response"]') !== null
-    );
-  },
+  // The send button turns into the stop button by changing its aria-label.
+  generating: [{ selector: 'button[aria-label="Stop response"]' }],
 
   getContainer: () => {
     return document.body;
