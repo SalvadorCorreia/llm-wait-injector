@@ -56,7 +56,7 @@ button.
    ```js
    window.ExampleProvider = {
      name: "Example",
-     urlMatch: /^https:\/\/chat\.example\.com\//,
+     matches: ["*://chat.example.com/*"],
      generating: [{ selector: 'button[data-testid="stop-button"]' }],
      health: [{ selector: "#prompt-textarea" }],
      getThemeColors: () => ({ background: "#111", text: "#4af" }),

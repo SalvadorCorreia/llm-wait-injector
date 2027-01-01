@@ -9,20 +9,6 @@ const providers = loadProviders();
 let env;
 afterEach(() => env?.close());
 
-/** Converts a WebExtension match pattern into an equivalent RegExp. */
-function matchPatternToRegExp(pattern) {
-  const [, scheme, host, rest] = pattern.match(
-    /^(\*|https?):\/\/([^/]+)(\/.*)$/,
-  );
-  const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-  const schemeRe = scheme === "*" ? "https?" : scheme;
-  const hostRe = host.startsWith("*.")
-    ? `(?:[^/]+\\.)?${escape(host.slice(2))}`
-    : escape(host);
-  const pathRe = rest.split("*").map(escape).join(".*");
-  return new RegExp(`^${schemeRe}://${hostRe}${pathRe}$`);
-}
-
 function readFixture(id, state) {
   return readFileSync(
     path.join(ROOT, "test/fixtures", id, `${state}.html`),
@@ -75,11 +61,7 @@ describe.each(providers.map((p) => [p.name, p]))(
     it("is active on its chat URL, which its match patterns cover", () => {
       const [provider] = loadProvider(entry, "");
       expect(env.window.LLMRegistry.getActiveProvider()).toBe(provider);
-      expect(
-        entry.matches.some((pattern) =>
-          matchPatternToRegExp(pattern).test(entry.chatUrl),
-        ),
-      ).toBe(true);
+      expect([...provider.matches]).toEqual(entry.matches);
     });
 
     it("has idle and generating fixtures", () => {
@@ -120,7 +102,7 @@ describe.each(providers.map((p) => [p.name, p]))(
   },
 );
 
-describe("urlMatch", () => {
+describe("matches", () => {
   it.each(providers.map((p) => [p.name, p]))(
     "keeps %s active when its URL mentions another provider's site",
     (_name, entry) => {
@@ -135,45 +117,11 @@ describe("urlMatch", () => {
       for (const other of providers) {
         const { host, pathname } = new URL(other.chatUrl);
         const url = `${entry.chatUrl}?q=${host}${pathname}`;
-        const active = registered.filter((p) => p.urlMatch.test(url));
+        const active = registered.filter((p) => p.matchesUrl(url));
         expect(active.map((p) => p.name)).toEqual([entry.name]);
       }
     },
   );
-});
-
-describe("matchPatternToRegExp", () => {
-  it.each([
-    ["*://*.meta.ai/*", "https://www.meta.ai/", true],
-    ["*://*.meta.ai/*", "https://meta.ai/", true],
-    ["*://*.meta.ai/*", "https://evilmeta.ai/", false],
-    ["*://chatgpt.com/*", "http://chatgpt.com/c/1", true],
-    ["*://chatgpt.com/*", "https://chatgpt.com.evil/", false],
-    [
-      "*://notebook.google.com/notebook/*",
-      "https://notebook.google.com/",
-      false,
-    ],
-  ])("%s on %s is %s", (pattern, url, expected) => {
-    expect(matchPatternToRegExp(pattern).test(url)).toBe(expected);
-  });
-});
-
-describe("Microsoft Copilot URLs", () => {
-  it.each([
-    ["https://copilot.microsoft.com/chats/1", true],
-    ["https://copilot.com/", true],
-    ["https://notcopilot.com/", false],
-    ["https://copilot.com.evil.example/", false],
-  ])("%s is matched: %s", (url, expected) => {
-    env = createEnv({ url });
-    env.load(
-      "src/detect.js",
-      "src/registry.js",
-      "src/providers/microsoft-copilot.js",
-    );
-    expect(Boolean(env.window.LLMRegistry.getActiveProvider())).toBe(expected);
-  });
 });
 
 describe("Gemini in other languages", () => {

@@ -74,15 +74,15 @@ Each provider ends as `pass`, `warn` (works, but flickered or failed its
 health check), `fail` or `skipped` (no entry in `test/e2e/sites.json`). Failure
 reasons:
 
-| Reason                 | Meaning                                                                     | Usual fix                                        |
-| ---------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
-| `extension-not-active` | The core did not activate on the page.                                      | The site moved: update `urlMatch` and `matches`. |
-| `composer-not-found`   | No prompt box matched `test/e2e/sites.json`.                                | Sign in, or update the `composer` selectors.     |
-| `blocked`              | The prompt was not answered: a dialog is open or the prompt was never sent. | Handle the dialog with `npm run e2e:login`.      |
-| `never-detected`       | The site answered but no generating signal matched.                         | Update the provider's `generating` signals.      |
-| `never-mounted`        | Generation was detected but the payload did not mount.                      | A core bug: open an issue.                       |
-| `never-ended`          | Still "generating" after 180 s.                                             | A signal also matches an idle element.           |
-| `harness-error`        | The browser automation itself failed (timeout, crash).                      | Rerun; open an issue if it repeats.              |
+| Reason                 | Meaning                                                                     | Usual fix                                    |
+| ---------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| `extension-not-active` | The core did not activate on the page.                                      | The site moved: update `matches`.            |
+| `composer-not-found`   | No prompt box matched `test/e2e/sites.json`.                                | Sign in, or update the `composer` selectors. |
+| `blocked`              | The prompt was not answered: a dialog is open or the prompt was never sent. | Handle the dialog with `npm run e2e:login`.  |
+| `never-detected`       | The site answered but no generating signal matched.                         | Update the provider's `generating` signals.  |
+| `never-mounted`        | Generation was detected but the payload did not mount.                      | A core bug: open an issue.                   |
+| `never-ended`          | Still "generating" after 180 s.                                             | A signal also matches an idle element.       |
+| `harness-error`        | The browser automation itself failed (timeout, crash).                      | Rerun; open an issue if it repeats.          |
 
 Two reports are written:
 

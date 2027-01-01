@@ -15,7 +15,7 @@ Every provider file attaches a provider object to `window` and registers it with
 ```javascript
 window.[ProviderName]Provider = {
   name: "string",       // Display name, unique (e.g. "Gemini", "Perplexity")
-  urlMatch: RegExp,     // Matches the chat pages' URLs, anchored to the host
+  matches: ["*://host/*"], // WebExtension match patterns of the chat pages
   generating: [         // Signals; the model is generating when ANY matches
     {
       selector: "css",  // Required
@@ -72,7 +72,7 @@ if (window.LLMRegistry) {
 ```javascript
 window.ClaudeProvider = {
   name: "Claude",
-  urlMatch: /^https:\/\/claude\.ai\//,
+  matches: ["*://claude.ai/*"],
 
   // The stop button is identified by its aria-label. Matches inside an
   // `inert` container are ignored, as the previous implementation did.

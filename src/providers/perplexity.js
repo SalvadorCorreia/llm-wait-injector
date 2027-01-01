@@ -1,6 +1,6 @@
 window.PerplexityProvider = {
   name: "Perplexity",
-  urlMatch: /^https:\/\/(?:www\.)?perplexity\.ai\//,
+  matches: ["*://www.perplexity.ai/*"],
 
   generating: [{ selector: '[aria-label="Stop response (Esc)"]' }],
 

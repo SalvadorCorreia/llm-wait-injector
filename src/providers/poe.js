@@ -1,6 +1,6 @@
 window.PoeProvider = {
   name: "Poe",
-  urlMatch: /^https:\/\/poe\.com\//,
+  matches: ["*://poe.com/*"],
 
   // Poe uses CSS-module class names; the stable part of the generated name
   // is matched as a substring.

@@ -117,7 +117,7 @@ async function checkProvider(context, provider, site) {
     } catch {
       throw new CanaryFailure(
         "extension-not-active",
-        `The core never activated ${provider.name}: the URL may no longer match urlMatch or the manifest patterns.`,
+        `The core never activated ${provider.name}: the URL may no longer match the provider's patterns.`,
         { url: page.url() },
       );
     }

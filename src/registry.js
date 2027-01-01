@@ -4,10 +4,9 @@
 
   {
     name: "ProviderName",          // unique display name, also the settings key
-    // Pages where the provider is active, tested against the full URL.
-    // Anchor it to the origin: another site's URL can contain this host,
-    // for example in a search query.
-    urlMatch: /^https:\/\/chat\.example\.com\//,
+    // Pages where the provider is active, as WebExtension match patterns.
+    // Extensions' manifests are generated from the same list.
+    matches: ["*://chat.example.com/*"],
 
     // How to tell that the model is generating. Preferred: a list of
     // signals (see detect.js); the provider is generating when any matches.
@@ -29,6 +28,21 @@
 window.LLMRegistry = {
   providers: [],
 
+  /** Converts a match pattern such as "*://*.example.com/*" to a RegExp. */
+  patternToRegExp: function (pattern) {
+    const parts = /^(\*|https?):\/\/(\*\.)?([^/*]+)(\/.*)$/.exec(pattern);
+    if (!parts) throw new TypeError(`Invalid match pattern "${pattern}".`);
+    const [, scheme, subdomains, host, path] = parts;
+    const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(
+      `^${scheme === "*" ? "https?" : scheme}://` +
+        (subdomains ? "(?:[^/]+\\.)?" : "") +
+        escape(host) +
+        path.split("*").map(escape).join(".*") +
+        "$",
+    );
+  },
+
   register: function (definition) {
     const fail = (message) => {
       const label = definition && definition.name ? definition.name : "?";
@@ -39,10 +53,8 @@ window.LLMRegistry = {
     if (typeof definition.name !== "string" || !definition.name.trim()) {
       fail("`name` must be a non-empty string.");
     }
-    if (
-      Object.prototype.toString.call(definition.urlMatch) !== "[object RegExp]"
-    ) {
-      fail("`urlMatch` must be a RegExp.");
+    if (!Array.isArray(definition.matches) || !definition.matches.length) {
+      fail("`matches` must be a non-empty list of match patterns.");
     }
     if (this.providers.some((p) => p.name === definition.name)) {
       fail("a provider with this name is already registered.");
@@ -60,6 +72,8 @@ window.LLMRegistry = {
     }
 
     const provider = { ...definition };
+    const urlPatterns = definition.matches.map(this.patternToRegExp);
+    provider.matchesUrl = (url) => urlPatterns.some((p) => p.test(url));
 
     if (typeof provider.getContainer !== "function") {
       provider.getContainer = () => document.body;
@@ -86,9 +100,6 @@ window.LLMRegistry = {
 
   getActiveProvider: function () {
     const currentUrl = window.location.href;
-    return this.providers.find((provider) => {
-      provider.urlMatch.lastIndex = 0;
-      return provider.urlMatch.test(currentUrl);
-    });
+    return this.providers.find((provider) => provider.matchesUrl(currentUrl));
   },
 };

@@ -1,6 +1,6 @@
 window.ClaudeProvider = {
   name: "Claude",
-  urlMatch: /^https:\/\/claude\.ai\//,
+  matches: ["*://claude.ai/*"],
 
   // The stop button is identified by its aria-label. Matches inside an
   // `inert` container are ignored, as the previous implementation did.

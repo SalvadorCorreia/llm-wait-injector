@@ -1,6 +1,6 @@
 window.GeminiProvider = {
   name: "Gemini",
-  urlMatch: /^https:\/\/gemini\.google\.com\//,
+  matches: ["*://gemini.google.com/*"],
 
   // The send button becomes the stop button while generating: its wrapper's
   // class changes from "submit" to "stop" in every interface language. The

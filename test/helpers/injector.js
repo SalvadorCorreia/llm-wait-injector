@@ -23,7 +23,7 @@ export async function bootInjector({
     window.__state = { generating: false, container: document.body };
     window.LLMRegistry.register({
       name: "Fake",
-      urlMatch: /fake\\.example\\/chat/,
+      matches: ["*://fake.example/chat*"],
       isGenerating: () => window.__state.generating,
       getContainer: () => window.__state.container,
       getThemeColors: () => ({ background: "#000", text: "#fff" }),

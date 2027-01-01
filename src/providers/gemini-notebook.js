@@ -1,6 +1,6 @@
 window.GeminiNotebookProvider = {
   name: "Gemini Notebook",
-  urlMatch: /^https:\/\/notebook\.google\.com\/notebook\//,
+  matches: ["*://notebook.google.com/notebook/*"],
 
   generating: [{ selector: 'button[aria-label="Stop generating"]' }],
 
