@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createEnv } from "./helpers/env.js";
+import { createEnv } from "./env.js";
 
 let env;
 afterEach(() => env?.close());
@@ -12,28 +12,32 @@ function boot(url = "https://a.example/chat", { detect = true } = {}) {
 }
 
 describe("LLMRegistry.getActiveProvider", () => {
-  it("returns the first provider whose urlMatch matches the page URL", () => {
+  it("returns the first provider whose patterns match the page URL", () => {
     const registry = boot("https://b.example/chat");
 
-    registry.register({ name: "A", urlMatch: /a\.example/, generating: "#x" });
-    registry.register({ name: "B", urlMatch: /b\.example/, generating: "#x" });
+    registry.register({
+      name: "A",
+      matches: ["*://a.example/*"],
+      generating: "#x",
+    });
+    registry.register({
+      name: "B",
+      matches: ["*://b.example/*"],
+      generating: "#x",
+    });
 
     expect(registry.getActiveProvider().name).toBe("B");
   });
 
   it("returns undefined when no provider matches", () => {
     const registry = boot("https://nothing.example/");
-    registry.register({ name: "A", urlMatch: /a\.example/, generating: "#x" });
+    registry.register({
+      name: "A",
+      matches: ["*://a.example/*"],
+      generating: "#x",
+    });
 
     expect(registry.getActiveProvider()).toBeUndefined();
-  });
-
-  it("is not confused by global RegExp state", () => {
-    const registry = boot("https://a.example/chat");
-    registry.register({ name: "A", urlMatch: /a\.example/g, generating: "#x" });
-
-    expect(registry.getActiveProvider()?.name).toBe("A");
-    expect(registry.getActiveProvider()?.name).toBe("A");
   });
 });
 
@@ -42,7 +46,7 @@ describe("LLMRegistry.register", () => {
     const registry = boot();
     const provider = registry.register({
       name: "A",
-      urlMatch: /a\.example/,
+      matches: ["*://a.example/*"],
       generating: [{ selector: "#stop" }],
     });
 
@@ -56,7 +60,7 @@ describe("LLMRegistry.register", () => {
     const registry = boot();
     const provider = registry.register({
       name: "A",
-      urlMatch: /a\.example/,
+      matches: ["*://a.example/*"],
       generating: "#stop",
       health: "#composer",
     });
@@ -70,7 +74,7 @@ describe("LLMRegistry.register", () => {
     const registry = boot();
     const provider = registry.register({
       name: "A",
-      urlMatch: /a\.example/,
+      matches: ["*://a.example/*"],
       isGenerating: () => true,
     });
 
@@ -82,7 +86,7 @@ describe("LLMRegistry.register", () => {
     const registry = boot();
     const provider = registry.register({
       name: "A",
-      urlMatch: /a\.example/,
+      matches: ["*://a.example/*"],
       generating: "#stop",
     });
 
@@ -90,14 +94,23 @@ describe("LLMRegistry.register", () => {
   });
 
   it.each([
-    ["a missing name", { urlMatch: /a/, generating: "#x" }],
-    ["a string urlMatch", { name: "A", urlMatch: "a", generating: "#x" }],
-    ["no detection at all", { name: "A", urlMatch: /a/ }],
+    ["a missing name", { matches: ["*://a.example/*"], generating: "#x" }],
+    ["no match patterns", { name: "A", matches: [], generating: "#x" }],
+    ["an invalid pattern", { name: "A", matches: ["a"], generating: "#x" }],
+    ["no detection at all", { name: "A", matches: ["*://a.example/*"] }],
     [
       "both detection styles",
-      { name: "A", urlMatch: /a/, generating: "#x", isGenerating: () => true },
+      {
+        name: "A",
+        matches: ["*://a.example/*"],
+        generating: "#x",
+        isGenerating: () => true,
+      },
     ],
-    ["an invalid signal", { name: "A", urlMatch: /a/, generating: [] }],
+    [
+      "an invalid signal",
+      { name: "A", matches: ["*://a.example/*"], generating: [] },
+    ],
   ])("rejects %s", (_label, definition) => {
     const registry = boot();
     expect(() => registry.register(definition)).toThrow(env.window.TypeError);
@@ -106,10 +119,18 @@ describe("LLMRegistry.register", () => {
 
   it("rejects duplicate provider names", () => {
     const registry = boot();
-    registry.register({ name: "A", urlMatch: /a/, generating: "#x" });
+    registry.register({
+      name: "A",
+      matches: ["*://a.example/*"],
+      generating: "#x",
+    });
 
     expect(() =>
-      registry.register({ name: "A", urlMatch: /b/, generating: "#y" }),
+      registry.register({
+        name: "A",
+        matches: ["*://b.example/*"],
+        generating: "#y",
+      }),
     ).toThrow(/already registered/);
   });
 
@@ -117,7 +138,34 @@ describe("LLMRegistry.register", () => {
     const registry = boot(undefined, { detect: false });
 
     expect(() =>
-      registry.register({ name: "A", urlMatch: /a/, generating: "#x" }),
+      registry.register({
+        name: "A",
+        matches: ["*://a.example/*"],
+        generating: "#x",
+      }),
     ).toThrow(/detect\.js must be loaded/);
+  });
+});
+
+describe("LLMRegistry.patternToRegExp", () => {
+  it.each([
+    ["*://*.meta.ai/*", "https://www.meta.ai/", true],
+    ["*://*.meta.ai/*", "https://meta.ai/", true],
+    ["*://*.meta.ai/*", "https://evilmeta.ai/", false],
+    ["*://chatgpt.com/*", "http://chatgpt.com/c/1", true],
+    ["*://chatgpt.com/*", "https://chatgpt.com.evil/", false],
+    [
+      "*://chatgpt.com/*",
+      "https://evil.example/?q=https://chatgpt.com/",
+      false,
+    ],
+    ["https://chatgpt.com/*", "http://chatgpt.com/", false],
+    [
+      "*://notebook.google.com/notebook/*",
+      "https://notebook.google.com/",
+      false,
+    ],
+  ])("%s on %s is %s", (pattern, url, expected) => {
+    expect(boot().patternToRegExp(pattern).test(url)).toBe(expected);
   });
 });

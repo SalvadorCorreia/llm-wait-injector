@@ -1,6 +1,6 @@
 window.GeminiProvider = {
   name: "Gemini",
-  urlMatch: /^https:\/\/gemini\.google\.com\//,
+  matches: ["*://gemini.google.com/*"],
 
   // The send button becomes the stop button while generating: its wrapper's
   // class changes from "submit" to "stop" in every interface language. The
@@ -25,6 +25,16 @@ window.GeminiProvider = {
       text:
         styles.getPropertyValue("--gem-sys-color--primary").trim() || "#a8c7fa",
     };
+  },
+
+  test: {
+    url: "https://gemini.google.com/app",
+    composer:
+      "rich-textarea [contenteditable='true'], [contenteditable='true']",
+    // Cut down from the live page, 2026-12-31.
+    idle: '<rich-textarea><div role="textbox" contenteditable="true"></div></rich-textarea><gem-icon-button class="send-button submit"><button aria-label="Send message"></button></gem-icon-button>',
+    generating:
+      '<rich-textarea><div role="textbox" contenteditable="true"></div></rich-textarea><gem-icon-button class="send-button stop"><button aria-label="Stop response"></button></gem-icon-button>',
   },
 };
 

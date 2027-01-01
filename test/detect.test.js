@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createEnv } from "./helpers/env.js";
+import { createEnv } from "./env.js";
 
 let env;
 let LLMDetect;

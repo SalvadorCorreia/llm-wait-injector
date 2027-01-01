@@ -1,6 +1,6 @@
 window.DuckAIProvider = {
   name: "Duck.ai",
-  urlMatch: /^https:\/\/duck\.ai\//,
+  matches: ["*://duck.ai/*"],
 
   // Only a focusable (tabindex="0") stop button counts, as the previous
   // implementation required.
@@ -31,6 +31,15 @@ window.DuckAIProvider = {
         rootStyles.getPropertyValue("--theme-col-bg-button-primary").trim() ||
         "#7295f6",
     };
+  },
+
+  test: {
+    url: "https://duck.ai/",
+    composer: "textarea[name='user-prompt'], textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea name="user-prompt"></textarea><button aria-label="Stop generating" tabindex="-1">Stop</button><button aria-label="Send" tabindex="0">Send</button>',
+    generating:
+      '<textarea name="user-prompt"></textarea><button aria-label="Stop generating" tabindex="0">Stop</button>',
   },
 };
 

@@ -17,18 +17,30 @@
 (function initProviderList() {
   const extAPI = typeof browser !== "undefined" ? browser : chrome;
 
-  // Resolved while this script runs: providers.json sits two levels up.
-  const PROVIDERS_URL = document.currentScript
-    ? new URL("../../providers.json", document.currentScript.src).href
-    : null;
-
+  // The manifest already lists the provider scripts. Running them here with a
+  // stand-in registry yields their names, so there is no second list.
   async function loadProviders() {
-    if (!PROVIDERS_URL) throw new Error("Cannot locate providers.json.");
-    const response = await fetch(PROVIDERS_URL);
-    if (!response.ok) {
-      throw new Error(`Loading providers.json failed (${response.status}).`);
-    }
-    return (await response.json()).providers;
+    const providers = [];
+    window.LLMRegistry = { register: (provider) => providers.push(provider) };
+
+    const paths = extAPI.runtime
+      .getManifest()
+      .content_scripts.flatMap((entry) => entry.js || [])
+      .filter((path) => /(^|\/)providers\/[^/]+\.js$/.test(path));
+    await Promise.all(
+      paths.map(
+        (path) =>
+          new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = extAPI.runtime.getURL(path);
+            script.async = false; // keep the manifest's order
+            script.onload = resolve;
+            script.onerror = () => reject(new Error(`Cannot load ${path}.`));
+            document.head.append(script);
+          }),
+      ),
+    );
+    return providers;
   }
 
   // Writes are chained so quickly toggling two providers cannot make one

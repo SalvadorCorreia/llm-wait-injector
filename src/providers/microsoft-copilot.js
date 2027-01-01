@@ -1,7 +1,7 @@
 window.MicrosoftCopilotProvider = {
   name: "Microsoft Copilot",
   // copilot.microsoft.com now redirects to copilot.com; match both.
-  urlMatch: /^https:\/\/(?:copilot\.microsoft\.com|copilot\.com)\//,
+  matches: ["*://copilot.microsoft.com/*", "*://copilot.com/*"],
 
   generating: [{ selector: '[data-testid="stop-button"]' }],
 
@@ -23,6 +23,15 @@ window.MicrosoftCopilotProvider = {
         bodyStyles.color ||
         "#5369b6",
     };
+  },
+
+  test: {
+    url: "https://copilot.com/",
+    composer: "textarea#userInput, textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea id="userInput"></textarea><button data-testid="submit-button">Send</button>',
+    generating:
+      '<textarea id="userInput"></textarea><button data-testid="stop-button">Stop</button>',
   },
 };
 

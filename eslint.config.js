@@ -2,18 +2,10 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  {
-    ignores: [
-      "node_modules/",
-      "coverage/",
-      ".e2e-build/",
-      "test/e2e/artifacts/",
-    ],
-  },
   js.configs.recommended,
   {
     // Extension code: classic scripts that share globals through `window`.
-    files: ["src/**/*.js", "test/e2e/extension/**/*.js"],
+    files: ["src/**/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: {
@@ -26,7 +18,7 @@ export default [
     },
   },
   {
-    // Tooling, tests and end-to-end harness: Node ES modules.
+    // Tooling and tests: Node ES modules.
     files: ["**/*.mjs", "test/**/*.js", "*.config.js"],
     languageOptions: {
       sourceType: "module",
@@ -36,8 +28,8 @@ export default [
     },
   },
   {
-    // The canary passes functions to page.evaluate(), which run in the page.
-    files: ["test/e2e/**/*.mjs"],
+    // Functions passed to page.evaluate() run in the page.
+    files: ["test/e2e.mjs"],
     languageOptions: {
       globals: {
         ...globals.browser,

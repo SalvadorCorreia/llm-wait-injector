@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createEnv, readSource } from "./helpers/env.js";
+import { createEnv } from "./env.js";
 
 let env;
 afterEach(() => env?.close());
@@ -76,25 +76,30 @@ describe("LLMProviderList.render", () => {
 });
 
 describe("LLMProviderList.loadProviders", () => {
-  it("fetches providers.json relative to the script's location", async () => {
-    env = createEnv({ url: "chrome-extension://abc/menu/menu.html" });
-    const requested = [];
-    env.window.fetch = async (url) => {
-      requested.push(url);
-      return { ok: true, json: async () => ({ providers }) };
-    };
-    // Simulate <script src="../core/src/ui/provider-list.js">.
-    const script = env.document.createElement("script");
-    script.src = "chrome-extension://abc/core/src/ui/provider-list.js";
-    Object.defineProperty(env.document, "currentScript", {
-      configurable: true,
-      get: () => script,
+  it("runs the provider scripts listed in the manifest, in order", async () => {
+    boot();
+    env.window.chrome.runtime.getManifest = () => ({
+      content_scripts: [
+        { css: ["a.css"] },
+        {
+          js: [
+            "core/src/registry.js",
+            "core/src/providers/claude.js",
+            "core/src/providers/gemini.js",
+            "payload/index.js",
+          ],
+        },
+      ],
     });
-    env.window.eval(readSource("src/ui/provider-list.js"));
+    env.window.chrome.runtime.getURL = (path) =>
+      `chrome-extension://abc/${path}`;
+    // jsdom does not load scripts here: run them when they are inserted.
+    env.document.head.append = (script) => {
+      env.load(script.src.replace("chrome-extension://abc/core/", ""));
+      script.onload();
+    };
 
-    await expect(env.window.LLMProviderList.loadProviders()).resolves.toEqual(
-      providers,
-    );
-    expect(requested).toEqual(["chrome-extension://abc/core/providers.json"]);
+    const loaded = await env.window.LLMProviderList.loadProviders();
+    expect(loaded.map((p) => p.name)).toEqual(["Claude", "Gemini"]);
   });
 });

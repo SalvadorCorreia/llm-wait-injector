@@ -1,6 +1,6 @@
 window.GrokProvider = {
   name: "Grok",
-  urlMatch: /^https:\/\/grok\.com\//,
+  matches: ["*://grok.com/*"],
 
   generating: [{ selector: '[aria-label="Stop model response"]' }],
 
@@ -20,6 +20,15 @@ window.GrokProvider = {
       background: bgColor,
       text: bodyStyles.color || "rgb(252, 252, 252)",
     };
+  },
+
+  test: {
+    url: "https://grok.com/",
+    composer: "textarea, [contenteditable='true']",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea aria-label="Ask Grok anything"></textarea><button aria-label="Submit">Submit</button>',
+    generating:
+      '<textarea aria-label="Ask Grok anything"></textarea><button aria-label="Stop model response">Stop</button>',
   },
 };
 
