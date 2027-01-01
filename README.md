@@ -38,7 +38,7 @@ node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
 See `providers.json`. Claude, Duck.ai, Gemini Notebook, Grok and Perplexity
 are recognised by an English button label, so they are only detected when the
 site's interface is in English. Language-independent signals are welcome; see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 Detection is checked three ways:
 
@@ -59,7 +59,7 @@ npm run check        # lint, formatting and unit tests
 npm run e2e          # live canary (see docs/testing.md first)
 ```
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit style and how to add
+- [CONTRIBUTING.md](.github/CONTRIBUTING.md): workflow, commit style and how to add
   or fix a provider.
 - [docs/testing.md](docs/testing.md): unit tests, fixtures and the live
   canary, including how to run it in CI safely.

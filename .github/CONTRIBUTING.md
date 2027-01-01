@@ -27,7 +27,7 @@ format` fixes formatting.
   repository already uses: `fix(providers): ...`, `feat(core): ...`,
   `test: ...`, `docs: ...`, `ci: ...`. Explain _why_ in the body.
 - Add or update tests with every behaviour change.
-- Update the documentation and [CHANGELOG.md](CHANGELOG.md) in the same
+- Update the documentation and [CHANGELOG.md](../CHANGELOG.md) in the same
   pull request when behaviour visible to extension authors changes.
 
 The pull request template repeats this checklist.
@@ -40,7 +40,7 @@ that appeared after the prompt was sent, which usually include the new stop
 button.
 
 1. Reproduce it: `npm run e2e -- --provider <id> --headed`
-   (setup in [docs/testing.md](docs/testing.md)).
+   (setup in [docs/testing.md](../docs/testing.md)).
 2. Open `e2e/artifacts/report.json` and look at `details.candidates`.
 3. Update the provider's `generating` signals in `src/providers/<id>.js`.
    Keep the old signal as a fallback only if the site may still serve it.
