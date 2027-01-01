@@ -9,7 +9,7 @@ should read the upgrade notes before updating the `core/` submodule.
 
 - **Regenerate your manifest.** The core now has a new content script,
   `src/detect.js`, which must load before the providers. Run
-  `node core/scripts/sync-manifest.mjs` from your extension's root instead
+  `node core/dev/sync-manifest.mjs` from your extension's root instead
   of editing `content_scripts` by hand.
 - **Analytics messages changed.** The content script now sends one
   `WAIT_DONE { durationMs }` message per wait instead of
@@ -47,7 +47,7 @@ should read the upgrade notes before updating the `core/` submodule.
   several waits.
 - Debug mode (`window.LLMWaitDebug = true`) publishing the detection state
   as `data-llm-wait-*` attributes on `<html>`.
-- `providers.json` and `scripts/sync-manifest.mjs` (with `--check` for CI).
+- `providers.json` and `dev/sync-manifest.mjs` (with `--check` for CI).
 - `src/ui/provider-list.js`, a shared provider toggle list for menus.
 - Unit tests, provider fixtures and a live canary with GitHub issue
   reporting, plus CI and Dependabot configuration.

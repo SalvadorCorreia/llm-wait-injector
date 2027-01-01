@@ -10,7 +10,7 @@ import {
   coreContentScripts,
   formatJson,
   loadProviders,
-} from "../scripts/lib/manifest.mjs";
+} from "../dev/lib/manifest.mjs";
 
 export const DEFAULT_BUILD_DIR = path.join(CORE_DIR, ".e2e-build");
 

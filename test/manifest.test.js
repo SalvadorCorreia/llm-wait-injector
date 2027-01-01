@@ -12,7 +12,7 @@ import {
   formatJson,
   loadProviders,
   syncManifest,
-} from "../scripts/lib/manifest.mjs";
+} from "../dev/lib/manifest.mjs";
 
 const providers = [
   { id: "a", script: "src/providers/a.js", matches: ["*://a.example/*"] },
@@ -169,7 +169,7 @@ describe("sync-manifest CLI", () => {
         code: 0,
         output: execFileSync(
           process.execPath,
-          [path.join(CORE_DIR, "scripts/sync-manifest.mjs"), ...args],
+          [path.join(CORE_DIR, "dev/sync-manifest.mjs"), ...args],
           { encoding: "utf8", stdio: "pipe" },
         ),
       };

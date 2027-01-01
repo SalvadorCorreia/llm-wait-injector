@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { loadProviders } from "../scripts/lib/manifest.mjs";
+import { loadProviders } from "../dev/lib/manifest.mjs";
 import { DEFAULT_PROFILE } from "./profile.mjs";
 
 const { values } = parseArgs({ options: { profile: { type: "string" } } });

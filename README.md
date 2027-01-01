@@ -29,8 +29,8 @@ toggles for an extension's popup or options page.
 edit their manifest's provider list by hand; they regenerate it:
 
 ```bash
-node core/scripts/sync-manifest.mjs          # rewrite ./manifest.json
-node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
+node core/dev/sync-manifest.mjs          # rewrite ./manifest.json
+node core/dev/sync-manifest.mjs --check  # fail when it is out of date (CI)
 ```
 
 ## Supported sites

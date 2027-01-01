@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createEnv, ROOT } from "./helpers/env.js";
-import { loadProviders } from "../scripts/lib/manifest.mjs";
+import { loadProviders } from "../dev/lib/manifest.mjs";
 
 const providers = loadProviders();
 
