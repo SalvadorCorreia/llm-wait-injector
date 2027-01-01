@@ -4,12 +4,9 @@ import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import FakeTimers from "@sinonjs/fake-timers";
 
-export const ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../..",
-);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export function readSource(relativePath) {
+function readSource(relativePath) {
   return readFileSync(path.join(ROOT, relativePath), "utf8");
 }
 
@@ -17,7 +14,7 @@ export function readSource(relativePath) {
  * Minimal in-memory stand-in for the promise-based WebExtension API surface
  * the core uses (storage.local, storage.onChanged, runtime.sendMessage).
  */
-export function createExtensionApi(initialStorage = {}) {
+function createExtensionApi(initialStorage = {}) {
   const store = structuredClone(initialStorage);
   const changeListeners = [];
   const messageListeners = [];
