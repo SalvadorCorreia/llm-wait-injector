@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,9 +17,19 @@ export const CORE_SCRIPTS_BEFORE_PROVIDERS = [
 export const CORE_SCRIPTS_AFTER_PROVIDERS = ["src/injector.js"];
 export const CORE_BACKGROUND_SCRIPT = "src/analytics-worker.js";
 
-export function loadProviders(coreDir = CORE_DIR) {
-  const file = path.join(coreDir, "providers.json");
-  return JSON.parse(readFileSync(file, "utf8")).providers;
+/** Every provider in src/providers/, plus its `id` and `script` path. */
+export function loadProviders() {
+  return readdirSync(path.join(CORE_DIR, "src/providers"))
+    .sort()
+    .map((file) => {
+      const script = `src/providers/${file}`;
+      const source = readFileSync(path.join(CORE_DIR, script), "utf8");
+      let definition;
+      const register = (provider) => (definition = provider);
+      new Function("window", source)({ LLMRegistry: { register } });
+      if (!definition) throw new Error(`${script} registers no provider.`);
+      return { id: path.basename(file, ".js"), script, ...definition };
+    });
 }
 
 /** Ordered core content scripts, relative to the core directory. */

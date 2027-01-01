@@ -14,12 +14,21 @@
     // Legacy alternative: isGenerating: () => boolean
 
     // Optional: signals that must match on a healthy, idle chat page (for
-    // example the prompt box). Used by tests and the live canary to notice
-    // that the site changed before users do.
+    // example the prompt box). Used by the tests to notice that the site
+    // changed before users do.
     health: [{ selector: "#prompt-textarea" }],
 
     getContainer: () => HTMLElement, // optional, defaults to document.body
     getThemeColors: () => ({ background: "css color", text: "css color" }),
+
+    // For the tests only; the extension never reads it.
+    test: {
+      url: "https://chat.example.com/",  // page where a new chat starts
+      composer: "#prompt-textarea",      // the prompt box
+      submitKey: "Enter",                // optional, "Enter" by default
+      idle: "<textarea>...",             // the page's relevant HTML while idle
+      generating: "<textarea>...",       // and while a response streams
+    },
   }
 
   The registered provider always exposes isGenerating(), and

@@ -2,10 +2,10 @@
 // Live canary: loads the core into a real browser, sends a short prompt to
 // each provider's site and checks that generation is detected and ends.
 //
-//   npm run e2e -- [--provider chatgpt]... [--headed] [--capture-fixtures]
+//   npm run e2e -- [--provider chatgpt]... [--headed]
 //
 // See docs/testing.md for setup (logged-in browser profile) and the report.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
@@ -13,11 +13,7 @@ import { CORE_DIR, loadProviders } from "../../dev/lib/manifest.mjs";
 import { buildExtension } from "./build-extension.mjs";
 import { redactReport } from "./lib/report.mjs";
 import { DEFAULT_PROFILE } from "./profile.mjs";
-import {
-  captureSkeleton,
-  collectControls,
-  diagnoseBlockedPrompt,
-} from "./lib/probes.mjs";
+import { collectControls, diagnoseBlockedPrompt } from "./lib/probes.mjs";
 
 const TIMEOUTS = {
   extensionActive: 20_000,
@@ -31,16 +27,13 @@ const { values: options } = parseArgs({
     provider: { type: "string", multiple: true },
     profile: { type: "string" },
     headed: { type: "boolean", default: false },
-    "capture-fixtures": { type: "boolean", default: false },
     report: { type: "string" },
     retries: { type: "string", default: "1" },
   },
 });
 
 const providers = loadProviders();
-const config = JSON.parse(
-  readFileSync(path.join(CORE_DIR, "test/e2e/sites.json"), "utf8"),
-);
+const PROMPT = "Count from 1 to 25, one number per line, with no other text.";
 
 const selected = options.provider
   ? options.provider.flatMap((p) => p.split(","))
@@ -105,7 +98,7 @@ async function checkProvider(context, provider, site) {
   const page = await context.newPage();
   const result = { provider: provider.id, name: provider.name };
   try {
-    await page.goto(provider.chatUrl, { waitUntil: "domcontentloaded" });
+    await page.goto(provider.test.url, { waitUntil: "domcontentloaded" });
 
     try {
       await waitForAttr(
@@ -122,14 +115,16 @@ async function checkProvider(context, provider, site) {
       );
     }
 
-    const composer = await findComposer(page, site.composer, TIMEOUTS.composer);
+    const composer = await findComposer(
+      page,
+      [site.composer],
+      TIMEOUTS.composer,
+    );
     if (!composer) {
       throw new CanaryFailure(
         "composer-not-found",
-        `No prompt box matched ${JSON.stringify(site.composer)}. ` +
-          (site.requiresLogin
-            ? "This site needs a logged-in profile: run `npm run e2e:login`."
-            : "The site may show a login wall, a consent dialog or a CAPTCHA."),
+        `No prompt box matched ${JSON.stringify([site.composer])}. ` +
+          "This site needs a logged-in profile: run `npm run e2e:login`.",
         { url: page.url(), title: await page.title() },
       );
     }
@@ -137,17 +132,13 @@ async function checkProvider(context, provider, site) {
     result.health = await attr(page, "data-llm-wait-health");
 
     const idleControls = await page.evaluate(collectControls);
-    let idleSkeleton = null;
-    if (options["capture-fixtures"]) {
-      idleSkeleton = await page.evaluate(captureSkeleton, [composer.selector]);
-    }
 
     // Some composers sit under decorative overlays that intercept clicks;
     // focusing them directly is equivalent for typing.
     await composer.locator
       .click({ timeout: 5_000 })
       .catch(() => composer.locator.focus());
-    await page.keyboard.type(config.prompt, { delay: 10 });
+    await page.keyboard.type(PROMPT, { delay: 10 });
     const submittedAt = Date.now();
     await page.keyboard.press(site.submitKey || "Enter");
 
@@ -170,7 +161,7 @@ async function checkProvider(context, provider, site) {
     }
     if (!detected) {
       const blocked = await page
-        .evaluate(diagnoseBlockedPrompt, config.prompt.slice(0, 20))
+        .evaluate(diagnoseBlockedPrompt, PROMPT.slice(0, 20))
         .catch(() => ({ dialogs: 0, promptStillTyped: false }));
       if (blocked.dialogs > 0 || blocked.promptStillTyped) {
         throw new CanaryFailure(
@@ -191,14 +182,6 @@ async function checkProvider(context, provider, site) {
     }
     result.detectMs = Date.now() - submittedAt;
     result.signal = await attr(page, "data-llm-wait-signal");
-
-    let generatingSkeleton = null;
-    if (options["capture-fixtures"] && result.signal) {
-      generatingSkeleton = await page.evaluate(captureSkeleton, [
-        composer.selector,
-        result.signal,
-      ]);
-    }
 
     try {
       // The mount counter, not the current state: a short answer can finish
@@ -252,9 +235,6 @@ async function checkProvider(context, provider, site) {
     }
     result.status = result.warnings.length ? "warn" : "pass";
 
-    if (idleSkeleton !== null && generatingSkeleton !== null) {
-      result.fixtures = { idle: idleSkeleton, generating: generatingSkeleton };
-    }
     return result;
   } catch (error) {
     // Local diagnosis only: screenshots can show account details, so they
@@ -282,18 +262,6 @@ async function checkProvider(context, provider, site) {
     };
   } finally {
     await page.close().catch(() => {});
-  }
-}
-
-function writeFixtures(result) {
-  const dir = path.join(CORE_DIR, "test/fixtures", result.provider);
-  mkdirSync(dir, { recursive: true });
-  const header = `<!-- source: live canary, captured ${new Date().toISOString().slice(0, 10)} -->\n`;
-  for (const state of ["idle", "generating"]) {
-    writeFileSync(
-      path.join(dir, `${state}.html`),
-      `${header}${result.fixtures[state]}\n`,
-    );
   }
 }
 
@@ -332,16 +300,7 @@ async function main() {
   try {
     for (const id of selected) {
       const provider = providers.find((p) => p.id === id);
-      const site = config.sites[id];
-      if (!site) {
-        results.push({
-          provider: id,
-          name: provider.name,
-          status: "skipped",
-          message: "No entry in test/e2e/sites.json.",
-        });
-        continue;
-      }
+      const site = provider.test;
 
       let result;
       for (let attempt = 1; attempt <= retries + 1; attempt++) {
@@ -350,10 +309,6 @@ async function main() {
         if (result.status !== "fail") break;
       }
 
-      if (result.fixtures) {
-        if (options["capture-fixtures"]) writeFixtures(result);
-        delete result.fixtures;
-      }
       const summary =
         result.status === "fail"
           ? `${result.reason}: ${result.message}`

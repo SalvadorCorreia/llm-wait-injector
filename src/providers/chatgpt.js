@@ -20,6 +20,15 @@ window.ChatGPTProvider = {
       text: bodyStyles.color || "#ececec",
     };
   },
+
+  test: {
+    url: "https://chatgpt.com/",
+    composer: "#prompt-textarea, textarea, [contenteditable='true']",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<form><div id="prompt-textarea" contenteditable="true"></div><button data-testid="send-button" aria-label="Send prompt">Send</button></form>',
+    generating:
+      '<form><div id="prompt-textarea" contenteditable="true"></div><button data-testid="stop-button" aria-label="Stop streaming">Stop</button></form>',
+  },
 };
 
 if (window.LLMRegistry) {

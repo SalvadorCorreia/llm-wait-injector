@@ -20,7 +20,7 @@ const context = await chromium.launchPersistentContext(profileDir, {
 });
 for (const provider of loadProviders()) {
   const page = await context.newPage();
-  await page.goto(provider.chatUrl).catch(() => {});
+  await page.goto(provider.test.url).catch(() => {});
 }
 console.log(
   `Profile: ${profileDir}\nSign in where needed, then close the browser window.`,

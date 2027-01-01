@@ -24,6 +24,15 @@ window.MicrosoftCopilotProvider = {
         "#5369b6",
     };
   },
+
+  test: {
+    url: "https://copilot.com/",
+    composer: "textarea#userInput, textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea id="userInput"></textarea><button data-testid="submit-button">Send</button>',
+    generating:
+      '<textarea id="userInput"></textarea><button data-testid="stop-button">Stop</button>',
+  },
 };
 
 if (window.LLMRegistry) {

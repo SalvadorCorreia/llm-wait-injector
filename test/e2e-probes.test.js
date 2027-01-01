@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  captureSkeleton,
-  collectControls,
-  diagnoseBlockedPrompt,
-} from "./e2e/lib/probes.mjs";
+import { collectControls, diagnoseBlockedPrompt } from "./e2e/lib/probes.mjs";
 import { createEnv } from "./helpers/env.js";
 
 let env;
@@ -23,53 +19,6 @@ function runInPage(probe, html, arg) {
   };
   return env.window.eval(`(${probe.toString()})`)(arg);
 }
-
-describe("captureSkeleton", () => {
-  it("keeps only the targets and their ancestors, without text", () => {
-    const html = `
-      <main class="app">
-        <nav aria-label="Chats of Jane Doe"><a href="/c/1">Secret chat title</a></nav>
-        <form class="composer" aria-label="Jane's composer">
-          <p>Draft that must not leak</p>
-          <button aria-label="Stop response" data-testid="stop">Stop</button>
-        </form>
-      </main>`;
-
-    const skeleton = runInPage(captureSkeleton, html, ['[data-testid="stop"]']);
-
-    expect(skeleton).toBe(
-      '<main class="app"><form class="composer">' +
-        '<button data-testid="stop" aria-label="Stop response"></button>' +
-        "</form></main>",
-    );
-  });
-
-  it("merges targets that share ancestors into one tree", () => {
-    const html = `
-      <div id="shell"><div id="bar">
-        <textarea id="composer">typed text</textarea>
-        <button id="stop">Stop</button>
-      </div></div>`;
-
-    const skeleton = runInPage(captureSkeleton, html, ["#composer", "#stop"]);
-
-    expect(skeleton).toBe(
-      '<div id="shell"><div id="bar">' +
-        '<textarea id="composer"></textarea><button id="stop"></button>' +
-        "</div></div>",
-    );
-  });
-
-  it("drops attributes outside the allow-list", () => {
-    const html = `<a id="x" href="https://example.com/?email=jane@example.com" title="Jane" style="color:red" data-user="jane">x</a>`;
-
-    expect(runInPage(captureSkeleton, html, ["#x"])).toBe('<a id="x"></a>');
-  });
-
-  it("returns an empty string when nothing matches", () => {
-    expect(runInPage(captureSkeleton, "<p>hi</p>", ["#missing"])).toBe("");
-  });
-});
 
 describe("collectControls", () => {
   it("describes visible controls by attributes, never by text", () => {

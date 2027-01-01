@@ -42,9 +42,7 @@ button.
 2. Open `test/e2e/artifacts/report.json` and look at `details.candidates`.
 3. Update the provider's `generating` signals in `src/providers/<id>.js`.
    Keep the old signal as a fallback only if the site may still serve it.
-4. Refresh the fixtures from the live site:
-   `npm run e2e -- --provider <id> --capture-fixtures`, then review the
-   diff in `test/fixtures/<id>/`.
+4. Update the samples in the same file to what the site serves now.
 5. `npm run check`, then open a pull request that links the issue it fixes.
 
 ## Adding a provider
@@ -60,6 +58,13 @@ button.
      generating: [{ selector: 'button[data-testid="stop-button"]' }],
      health: [{ selector: "#prompt-textarea" }],
      getThemeColors: () => ({ background: "#111", text: "#4af" }),
+     test: {
+       url: "https://chat.example.com/",
+       composer: "#prompt-textarea",
+       idle: '<textarea id="prompt-textarea"></textarea>',
+       generating:
+         '<textarea id="prompt-textarea"></textarea><button data-testid="stop-button"></button>',
+     },
    };
 
    if (window.LLMRegistry) {
@@ -67,13 +72,8 @@ button.
    }
    ```
 
-2. Add an entry to `providers.json` (`id` must match the file name) with its
-   match patterns and a `chatUrl`.
-3. Add an entry to `test/e2e/sites.json` describing how to type and submit a
-   prompt.
-4. Add `test/fixtures/<id>/idle.html` and `generating.html`, ideally captured
-   with `--capture-fixtures`.
-5. `npm run check`. The provider tests pick the new entry up automatically.
+2. `npm run check`. The tests, the manifests and the settings pages all read
+   the provider file, so there is nothing else to register.
 
 ### Choosing signals
 

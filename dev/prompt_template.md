@@ -2,7 +2,7 @@ You are an expert browser extension developer. We are building the open-source p
 
 ## Objective
 
-Write a provider for a new LLM website, based on the DOM snapshots and CSS dump below: the provider file, its `providers.json` entry, its `test/e2e/sites.json` entry and two test fixtures. Do not edit any `manifest.json`: extensions regenerate their manifests from `providers.json`.
+Write the provider file for a new LLM website, based on the DOM snapshots and CSS dump below. That one file is all a site needs: manifests, settings and tests are generated from it.
 
 ---
 
@@ -29,6 +29,13 @@ window.[ProviderName]Provider = {
     background: "string", // CSS colour of the page background
     text: "string",       // CSS brand/accent colour for payload styling
   }),
+  test: {                 // Read by the tests only
+    url: "string",        // Page where a new chat can be started
+    composer: "css",      // The prompt box
+    submitKey: "string",  // Optional, default "Enter"
+    idle: "html",         // Minimal page HTML while idle
+    generating: "html",   // ... and while a response streams
+  },
 };
 
 if (window.LLMRegistry) {
@@ -59,7 +66,11 @@ if (window.LLMRegistry) {
 - Identify the variable for the primary brand/accent colour (not plain white/black body text).
 - Always supply a hardcoded fallback matching the observed values in case variables fail to resolve.
 
-4. **Registration**:
+4. **Samples (`test.idle`, `test.generating`)**:
+
+- Keep only the prompt box, the button and the ancestors the selectors need. Remove all text and anything personal.
+
+5. **Registration**:
 
 - Always wrap registration in `if (window.LLMRegistry) { ... }`.
 
@@ -67,47 +78,8 @@ if (window.LLMRegistry) {
 
 ## Reference Implementation
 
-### `src/providers/claude.js`
-
 ```javascript
-window.ClaudeProvider = {
-  name: "Claude",
-  matches: ["*://claude.ai/*"],
-
-  // The stop button is identified by its aria-label. Matches inside an
-  // `inert` container are ignored, as the previous implementation did.
-  generating: [
-    { selector: 'button[aria-label="Stop response"]', notInside: "[inert]" },
-  ],
-
-  getContainer: () => {
-    return document.body;
-  },
-
-  getThemeColors: () => {
-    const styles = window.getComputedStyle(document.body);
-    return {
-      background: styles.getPropertyValue("--cds-page-bg").trim() || "#151515",
-      text: styles.getPropertyValue("--cds-fill-brand").trim() || "#c6613f",
-    };
-  },
-};
-
-if (window.LLMRegistry) {
-  window.LLMRegistry.register(window.ClaudeProvider);
-}
-```
-
-### `providers.json` entry for Claude
-
-```json
-{
-  "id": "claude",
-  "name": "Claude",
-  "script": "src/providers/claude.js",
-  "matches": ["*://claude.ai/*"],
-  "chatUrl": "https://claude.ai/new"
-}
+[PASTE src/providers/claude.js HERE]
 ```
 
 ---
@@ -190,15 +162,12 @@ _(Instructions: Run the snippet below in the browser console on the target site 
 Provide the following in clean code blocks:
 
 1. **`src/providers/[provider-id].js`**: the complete provider file.
-2. **`providers.json` entry**: `id` (the file name without `.js`), `name` (same as in the provider), `script`, `matches` (WebExtension match patterns) and `chatUrl` (a page where a new chat can be started).
-3. **`test/e2e/sites.json` entry**: `composer` (selectors for the prompt box, most specific first), `submitKey` (usually `"Enter"`), `requiresLogin` and `"verified": null`.
-4. **`test/fixtures/[provider-id]/idle.html` and `generating.html`**: minimal HTML containing only the elements the signals need and their ancestors, starting with the line `<!-- source: synthetic (hand-written from the provider's selectors, not captured from the live site) -->`.
-5. **Selector justification**: a short explanation of why the chosen signals and CSS variables were selected, and what would make them break.
+2. **Selector justification**: a short explanation of why the chosen signals and CSS variables were selected, and what would make them break.
 
 ### How to Use This Template
 
 1. Open the target website in your browser.
 2. Capture the input area HTML while idle and while generating.
 3. Run the embedded `dumpTheme` snippet in the console to capture color variables.
-4. Fill in the bracketed placeholders (`[PROVIDER_NAME]`, `[PASTE_IDLE_HTML_HERE]`, `[PASTE_GENERATING_HTML_HERE]`, and `[PASTE_CONSOLE_OUTPUT_HERE]`).
-5. Send the filled template to an LLM, then follow "Adding a provider" in `CONTRIBUTING.md`: run `npm run check`, and replace the synthetic fixtures with live ones from `npm run e2e -- --provider [provider-id] --capture-fixtures` when you can.
+4. Fill in the bracketed placeholders, including the reference implementation.
+5. Send the filled template to an LLM, save its answer as `src/providers/[provider-id].js`, then run `npm run check`.

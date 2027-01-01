@@ -18,6 +18,15 @@ window.PoeProvider = {
       text: styles.getPropertyValue("color") || "rgb(252, 252, 252)",
     };
   },
+
+  test: {
+    url: "https://poe.com/",
+    composer: "textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea class="GrowingTextArea_textArea__abc12"></textarea><button class="ChatMessageSendButton_sendButton__x1y2z">Send</button>',
+    generating:
+      '<textarea class="GrowingTextArea_textArea__abc12"></textarea><button><div class="ChatStopMessageButton_AnimatedStopIcon__q9w8e"></div></button>',
+  },
 };
 
 if (window.LLMRegistry) {

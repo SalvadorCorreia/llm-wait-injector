@@ -21,6 +21,15 @@ window.GrokProvider = {
       text: bodyStyles.color || "rgb(252, 252, 252)",
     };
   },
+
+  test: {
+    url: "https://grok.com/",
+    composer: "textarea, [contenteditable='true']",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea aria-label="Ask Grok anything"></textarea><button aria-label="Submit">Submit</button>',
+    generating:
+      '<textarea aria-label="Ask Grok anything"></textarea><button aria-label="Stop model response">Stop</button>',
+  },
 };
 
 if (window.LLMRegistry) {

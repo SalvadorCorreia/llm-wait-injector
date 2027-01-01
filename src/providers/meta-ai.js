@@ -20,6 +20,15 @@ window.MetaAIProvider = {
       text: getVar("--accent", "#0064d4"),
     };
   },
+
+  test: {
+    url: "https://www.meta.ai/",
+    composer: "[contenteditable='true'], textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<div contenteditable="true"></div><div data-testid="composer-send-button" role="button">Send</div>',
+    generating:
+      '<div contenteditable="true"></div><div data-testid="composer-stop-button" role="button">Stop</div>',
+  },
 };
 
 if (window.LLMRegistry) {

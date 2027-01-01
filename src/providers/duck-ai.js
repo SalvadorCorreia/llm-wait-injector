@@ -32,6 +32,15 @@ window.DuckAIProvider = {
         "#7295f6",
     };
   },
+
+  test: {
+    url: "https://duck.ai/",
+    composer: "textarea[name='user-prompt'], textarea",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea name="user-prompt"></textarea><button aria-label="Stop generating" tabindex="-1">Stop</button><button aria-label="Send" tabindex="0">Send</button>',
+    generating:
+      '<textarea name="user-prompt"></textarea><button aria-label="Stop generating" tabindex="0">Stop</button>',
+  },
 };
 
 if (window.LLMRegistry) {

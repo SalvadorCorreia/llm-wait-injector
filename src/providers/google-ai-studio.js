@@ -23,6 +23,16 @@ window.GoogleAiStudioProvider = {
           .trim() || "#1a73e8",
     };
   },
+
+  test: {
+    url: "https://aistudio.google.com/prompts/new_chat",
+    composer: "ms-prompt-input-wrapper textarea, textarea",
+    submitKey: "Control+Enter",
+    // Written by hand from the signals above, not captured from the site.
+    idle: '<textarea aria-label="Type something"></textarea><ms-run-button><button><span class="run-icon"></span>Run</button></ms-run-button>',
+    generating:
+      '<textarea aria-label="Type something"></textarea><ms-run-button><button><span class="spin"></span>Stop</button></ms-run-button>',
+  },
 };
 
 if (window.LLMRegistry) {
