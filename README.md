@@ -65,7 +65,7 @@ npm run e2e          # live canary (see docs/testing.md first)
   canary, including how to run it in CI safely.
 - [CHANGELOG.md](docs/CHANGELOG.md): what changed between versions, and how to
   upgrade.
-- [SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
+- Report vulnerabilities privately through the repository's **Security** tab.
 
 ## License
 

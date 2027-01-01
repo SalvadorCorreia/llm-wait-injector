@@ -30,8 +30,6 @@ format` fixes formatting.
 - Update the documentation and [CHANGELOG.md](../docs/CHANGELOG.md) in the same
   pull request when behaviour visible to extension authors changes.
 
-The pull request template repeats this checklist.
-
 ## Fixing a broken provider
 
 A provider usually breaks because the site renamed or restructured its stop
@@ -89,6 +87,5 @@ button.
 
 ## Reporting a broken site without fixing it
 
-Open an issue with the **Provider is broken** template. Mention your browser
-and the site's interface language: language-specific labels are a common
+Open an issue. Mention the site, your browser and the site's interface language: language-specific labels are a common
 cause.

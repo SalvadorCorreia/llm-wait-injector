@@ -230,22 +230,3 @@ describe("dev/prompt_template.md", () => {
     expect(JSON.parse(quoted[1])).toEqual(entry);
   });
 });
-
-describe(".github/ISSUE_TEMPLATE/provider-broken.yml", () => {
-  it("offers exactly the providers in providers.json", () => {
-    const form = readFileSync(
-      path.join(ROOT, ".github/ISSUE_TEMPLATE/provider-broken.yml"),
-      "utf8",
-    );
-    const block = form.match(
-      /id: provider\n[\s\S]*?options:\n((?:\s+- .*\n)+)/,
-    );
-    expect(block).not.toBeNull();
-    const options = block[1]
-      .trim()
-      .split("\n")
-      .map((line) => line.replace(/^\s*- /, "").trim());
-
-    expect(options).toEqual(providers.map((p) => p.name).sort());
-  });
-});
