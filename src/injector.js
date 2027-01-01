@@ -28,7 +28,7 @@
   ];
 
   // Debug mode publishes the detection state as data-llm-wait-* attributes
-  // on <html> so the end-to-end canary (and contributors) can read it. It is
+  // on <html> so the browser test (and contributors) can read it. It is
   // enabled by a script that sets window.LLMWaitDebug = true before this one
   // runs; regular builds never touch the page this way.
   const DEBUG = window.LLMWaitDebug === true;
