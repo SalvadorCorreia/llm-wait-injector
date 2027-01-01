@@ -12,8 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --dir test",
+    "test:watch": "vitest --dir test",
     "check": "npm run lint && npm run format:check && npm test",
     "e2e": "node test/e2e/run.mjs",
     "e2e:login": "node test/e2e/login.mjs"
