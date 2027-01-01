@@ -1,91 +1,55 @@
 # Contributing
 
-Thanks for helping keep the core working. Chat sites change their markup
-often, so fixing and adding providers is the most valuable contribution.
-
-## Setup
+The idea behind this repository: **one site, one file.** Everything about a
+site lives in `src/providers/<id>.js`; manifests, settings pages and tests are
+generated from it. Please keep it that way, and keep the tooling smaller than
+the engine.
 
 ```bash
-git clone https://github.com/SalvadorCorreia/llm-wait-injector.git
-cd llm-wait-injector
 npm ci
-npm run check
+npm run check             # lint, formatting and unit tests
+npm run e2e -- --offline  # every site in a real browser, using its samples
 ```
 
-`npm run check` runs ESLint, Prettier and the unit tests. CI runs the same
-command on every pull request, so make it pass locally first. `npm run
-format` fixes formatting.
+The browser test needs `npx playwright install chromium` once. CI runs both
+commands.
+
+## Adding a site
+
+Create `src/providers/<id>.js`. The fields are documented at the top of
+`src/registry.js`, and `dev/prompt_template.md` helps an LLM draft the file
+from the site's HTML. There is nothing else to register.
+
+- Prefer `data-testid`, then structural attributes, then `aria-label`: labels
+  change with the user's language, generated class names with every release.
+- Hidden elements never match. Use `notInside` and `attributes` to rule out
+  look-alikes.
+
+## Fixing a site
+
+Run `npm run e2e -- --provider <id> --headed`. When the response is not
+detected, it prints the buttons that appeared after the prompt was sent; the
+new stop button is usually among them. Update `generating` and the samples in
+the provider file.
+
+## Testing the real sites
+
+Without `--offline`, `npm run e2e` sends one short prompt to each real site.
+
+1. Run `npm run e2e:login` and sign in with **test accounts, never your own**.
+   Handle terms and cookie dialogs yourself; the script never does. Sessions
+   stay in `~/.cache/llm-wait-injector/e2e-profile` (or `LLM_WAIT_PROFILE`).
+2. Run `npm run e2e`, or add `--headed` for sites that refuse headless
+   browsers.
+
+Automation may be against a site's terms: check them, and run this rarely.
+
+Never register a self-hosted runner on this repository. It is public, and a
+pull request from a fork runs the fork's own workflow files, so anyone could
+run code next to the signed-in browser profile.
 
 ## Pull requests
 
-- Keep each pull request to one change: one provider fix, one feature or
-  one refactor.
-- Keep each commit to one logical change as well, and make every commit
-  pass `npm run check`. That keeps `git bisect` useful.
-- Write commit messages in the
-  [Conventional Commits](https://www.conventionalcommits.org/) style this
-  repository already uses: `fix(providers): ...`, `feat(core): ...`,
-  `test: ...`, `docs: ...`, `ci: ...`. Explain _why_ in the body.
-- Add or update tests with every behaviour change.
-- Update the documentation and [CHANGELOG.md](../docs/CHANGELOG.md) in the same
-  pull request when behaviour visible to extension authors changes.
-
-## Fixing a broken provider
-
-A provider usually breaks because the site renamed or restructured its stop
-button. When you run the live canary, its local report lists the controls
-that appeared after the prompt was sent, which usually include the new stop
-button.
-
-1. Reproduce it: `npm run e2e -- --provider <id> --headed`
-   (setup in [docs/testing.md](../docs/testing.md)).
-2. Open `test/e2e/artifacts/report.json` and look at `details.candidates`.
-3. Update the provider's `generating` signals in `src/providers/<id>.js`.
-   Keep the old signal as a fallback only if the site may still serve it.
-4. Update the samples in the same file to what the site serves now.
-5. `npm run check`, then open a pull request that links the issue it fixes.
-
-## Adding a provider
-
-1. Create `src/providers/<id>.js`; `dev/prompt_template.md` helps an LLM
-   draft it from the site's HTML. The contract is documented at the top of
-   `src/registry.js`:
-
-   ```js
-   window.ExampleProvider = {
-     name: "Example",
-     matches: ["*://chat.example.com/*"],
-     generating: [{ selector: 'button[data-testid="stop-button"]' }],
-     health: [{ selector: "#prompt-textarea" }],
-     getThemeColors: () => ({ background: "#111", text: "#4af" }),
-     test: {
-       url: "https://chat.example.com/",
-       composer: "#prompt-textarea",
-       idle: '<textarea id="prompt-textarea"></textarea>',
-       generating:
-         '<textarea id="prompt-textarea"></textarea><button data-testid="stop-button"></button>',
-     },
-   };
-
-   if (window.LLMRegistry) {
-     window.LLMRegistry.register(window.ExampleProvider);
-   }
-   ```
-
-2. `npm run check`. The tests, the manifests and the settings pages all read
-   the provider file, so there is nothing else to register.
-
-### Choosing signals
-
-- Prefer `data-testid`, then structural attributes, then `aria-label`.
-  Labels change with the user's language; class names generated by CSS
-  modules change with every site release.
-- Signals ignore hidden elements by default. Use `notInside` and
-  `attributes` to rule out look-alikes instead of writing code.
-- A `health` signal should match something that is always on the idle chat
-  page, such as the prompt box.
-
-## Reporting a broken site without fixing it
-
-Open an issue. Mention the site, your browser and the site's interface language: language-specific labels are a common
-cause.
+One logical change per commit, each passing `npm run check`, with a
+[Conventional Commits](https://www.conventionalcommits.org/) message that says
+why. Add or update tests when behaviour changes.
