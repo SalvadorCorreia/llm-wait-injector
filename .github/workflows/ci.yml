@@ -46,7 +46,7 @@ jobs:
         run: npm test
 
       - name: Build the canary test extension
-        run: node e2e/build-extension.mjs
+        run: node test/e2e/build-extension.mjs
 
   workflows:
     name: Lint GitHub Actions workflows

@@ -77,18 +77,18 @@ jobs:
           LLM_WAIT_HEADED: ${{ inputs.headed && '1' || '0' }}
         run: |
           if [ -n "$PROVIDERS" ]; then
-            node e2e/run.mjs --retries 1 --provider "$PROVIDERS"
+            node test/e2e/run.mjs --retries 1 --provider "$PROVIDERS"
           else
-            node e2e/run.mjs --retries 1
+            node test/e2e/run.mjs --retries 1
           fi
 
-      # Only the redacted copy leaves the runner (see e2e/lib/report.mjs).
+      # Only the redacted copy leaves the runner (see test/e2e/lib/report.mjs).
       - name: Upload the public report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: canary-report
-          path: e2e/artifacts/report.public.json
+          path: test/e2e/artifacts/report.public.json
           if-no-files-found: error
           retention-days: 14
 
@@ -125,7 +125,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: node e2e/report-issues.mjs canary-report/report.public.json
+        run: node test/e2e/report-issues.mjs canary-report/report.public.json
 
       - name: Fail when a provider failed
         if: needs.canary.outputs.outcome == 'failure'

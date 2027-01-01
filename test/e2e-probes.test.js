@@ -3,7 +3,7 @@ import {
   captureSkeleton,
   collectControls,
   diagnoseBlockedPrompt,
-} from "../e2e/lib/probes.mjs";
+} from "./e2e/lib/probes.mjs";
 import { createEnv } from "./helpers/env.js";
 
 let env;

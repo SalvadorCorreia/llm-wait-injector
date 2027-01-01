@@ -1,6 +1,6 @@
 node_modules/
 coverage/
 .e2e-build/
-e2e/artifacts/
+test/e2e/artifacts/
 package-lock.json
 test/fixtures/**/*.html

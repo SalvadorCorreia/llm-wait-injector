@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { redactReport } from "../e2e/lib/report.mjs";
-import { failureBody } from "../e2e/report-issues.mjs";
+import { redactReport } from "./e2e/lib/report.mjs";
+import { failureBody } from "./e2e/report-issues.mjs";
 
 const report = {
   createdAt: "2026-12-31T00:00:00.000Z",

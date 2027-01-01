@@ -3,12 +3,17 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["node_modules/", "coverage/", ".e2e-build/", "e2e/artifacts/"],
+    ignores: [
+      "node_modules/",
+      "coverage/",
+      ".e2e-build/",
+      "test/e2e/artifacts/",
+    ],
   },
   js.configs.recommended,
   {
     // Extension code: classic scripts that share globals through `window`.
-    files: ["src/**/*.js", "e2e/extension/**/*.js"],
+    files: ["src/**/*.js", "test/e2e/extension/**/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: {
@@ -32,7 +37,7 @@ export default [
   },
   {
     // The canary passes functions to page.evaluate(), which run in the page.
-    files: ["e2e/**/*.mjs"],
+    files: ["test/e2e/**/*.mjs"],
     languageOptions: {
       globals: {
         ...globals.browser,

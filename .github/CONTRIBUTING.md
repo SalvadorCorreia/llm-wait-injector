@@ -41,7 +41,7 @@ button.
 
 1. Reproduce it: `npm run e2e -- --provider <id> --headed`
    (setup in [docs/testing.md](../docs/testing.md)).
-2. Open `e2e/artifacts/report.json` and look at `details.candidates`.
+2. Open `test/e2e/artifacts/report.json` and look at `details.candidates`.
 3. Update the provider's `generating` signals in `src/providers/<id>.js`.
    Keep the old signal as a fallback only if the site may still serve it.
 4. Refresh the fixtures from the live site:
@@ -71,7 +71,7 @@ button.
 
 2. Add an entry to `providers.json` (`id` must match the file name) with its
    match patterns and a `chatUrl`.
-3. Add an entry to `e2e/sites.json` describing how to type and submit a
+3. Add an entry to `test/e2e/sites.json` describing how to type and submit a
    prompt.
 4. Add `test/fixtures/<id>/idle.html` and `generating.html`, ideally captured
    with `--capture-fixtures`.

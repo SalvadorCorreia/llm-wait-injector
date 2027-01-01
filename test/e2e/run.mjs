@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { CORE_DIR, loadProviders } from "../dev/lib/manifest.mjs";
+import { CORE_DIR, loadProviders } from "../../dev/lib/manifest.mjs";
 import { buildExtension } from "./build-extension.mjs";
 import { redactReport } from "./lib/report.mjs";
 import { DEFAULT_PROFILE } from "./profile.mjs";
@@ -39,7 +39,7 @@ const { values: options } = parseArgs({
 
 const providers = loadProviders();
 const config = JSON.parse(
-  readFileSync(path.join(CORE_DIR, "e2e/sites.json"), "utf8"),
+  readFileSync(path.join(CORE_DIR, "test/e2e/sites.json"), "utf8"),
 );
 
 const selected = options.provider
@@ -61,7 +61,7 @@ if (!Number.isInteger(retries) || retries < 0 || retries > 5) {
 
 const profileDir =
   options.profile || process.env.LLM_WAIT_PROFILE || DEFAULT_PROFILE;
-const artifactsDir = path.join(CORE_DIR, "e2e/artifacts");
+const artifactsDir = path.join(CORE_DIR, "test/e2e/artifacts");
 const reportPath = path.resolve(
   options.report || path.join(artifactsDir, "report.json"),
 );
@@ -338,7 +338,7 @@ async function main() {
           provider: id,
           name: provider.name,
           status: "skipped",
-          message: "No entry in e2e/sites.json.",
+          message: "No entry in test/e2e/sites.json.",
         });
         continue;
       }

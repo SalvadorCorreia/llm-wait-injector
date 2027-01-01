@@ -29,7 +29,7 @@ whenever you can run the canary for that provider.
 
 `npm run e2e` builds a test extension from the core (debug mode plus a no-op
 payload that counts mounts), opens each provider's `chatUrl` in Chromium with
-that extension, sends the prompt from `e2e/sites.json` and checks that:
+that extension, sends the prompt from `test/e2e/sites.json` and checks that:
 
 1. the core activates on the page,
 2. the prompt box is found,
@@ -56,14 +56,14 @@ for your accounts.
 
 ### Options
 
-| Option               | Meaning                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| `--provider <id>`    | Only these providers (repeatable or comma-separated). Default: all. |
-| `--headed`           | Show the browser. Also enabled by `LLM_WAIT_HEADED=1`.              |
-| `--capture-fixtures` | On success, overwrite `test/fixtures/<id>/` with live skeletons.    |
-| `--retries <n>`      | Retry a failing provider up to `n` times (0 to 5, default 1).       |
-| `--profile <dir>`    | Browser profile to use. Also `LLM_WAIT_PROFILE`.                    |
-| `--report <file>`    | Where to write the report (default `e2e/artifacts/report.json`).    |
+| Option               | Meaning                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| `--provider <id>`    | Only these providers (repeatable or comma-separated). Default: all.   |
+| `--headed`           | Show the browser. Also enabled by `LLM_WAIT_HEADED=1`.                |
+| `--capture-fixtures` | On success, overwrite `test/fixtures/<id>/` with live skeletons.      |
+| `--retries <n>`      | Retry a failing provider up to `n` times (0 to 5, default 1).         |
+| `--profile <dir>`    | Browser profile to use. Also `LLM_WAIT_PROFILE`.                      |
+| `--report <file>`    | Where to write the report (default `test/e2e/artifacts/report.json`). |
 
 Some sites (Cloudflare-protected ones in particular) block headless
 browsers; use `--headed` for those.
@@ -71,13 +71,13 @@ browsers; use `--headed` for those.
 ### Results
 
 Each provider ends as `pass`, `warn` (works, but flickered or failed its
-health check), `fail` or `skipped` (no entry in `e2e/sites.json`). Failure
+health check), `fail` or `skipped` (no entry in `test/e2e/sites.json`). Failure
 reasons:
 
 | Reason                 | Meaning                                                                     | Usual fix                                        |
 | ---------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
 | `extension-not-active` | The core did not activate on the page.                                      | The site moved: update `urlMatch` and `matches`. |
-| `composer-not-found`   | No prompt box matched `e2e/sites.json`.                                     | Sign in, or update the `composer` selectors.     |
+| `composer-not-found`   | No prompt box matched `test/e2e/sites.json`.                                | Sign in, or update the `composer` selectors.     |
 | `blocked`              | The prompt was not answered: a dialog is open or the prompt was never sent. | Handle the dialog with `npm run e2e:login`.      |
 | `never-detected`       | The site answered but no generating signal matched.                         | Update the provider's `generating` signals.      |
 | `never-mounted`        | Generation was detected but the payload did not mount.                      | A core bug: open an issue.                       |
@@ -86,14 +86,14 @@ reasons:
 
 Two reports are written:
 
-- `e2e/artifacts/report.json`: the full report, including the controls that
+- `test/e2e/artifacts/report.json`: the full report, including the controls that
   appeared after sending the prompt (`details.candidates`), which usually
   contain the new stop button. It can contain account details, so it stays
   on the machine that ran the canary.
-- `e2e/artifacts/report.public.json`: a redacted copy without candidates and
+- `test/e2e/artifacts/report.public.json`: a redacted copy without candidates and
   with URLs reduced to their origin. This is the only copy CI uploads.
 
-Failing runs also save a screenshot to `e2e/artifacts/<id>-failure.png`.
+Failing runs also save a screenshot to `test/e2e/artifacts/<id>-failure.png`.
 Screenshots can show account details; they are git-ignored and never
 uploaded.
 
