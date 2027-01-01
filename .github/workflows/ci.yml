@@ -45,8 +45,12 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Build the canary test extension
-        run: node test/e2e/build-extension.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps --no-shell chromium
+
+      # Every site, replaced by its samples: no accounts and no live traffic.
+      - name: Browser test
+        run: npm run e2e -- --offline
 
   workflows:
     name: Lint GitHub Actions workflows

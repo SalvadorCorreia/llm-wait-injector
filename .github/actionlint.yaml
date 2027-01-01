@@ -1,4 +1,0 @@
-self-hosted-runner:
-  # Label of the self-hosted runner that runs the live canary (docs/testing.md).
-  labels:
-    - llm-canary

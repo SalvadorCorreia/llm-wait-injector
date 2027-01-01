@@ -22,8 +22,8 @@
     "test": "vitest run --dir test",
     "test:watch": "vitest --dir test",
     "check": "npm run lint && npm run format:check && npm test",
-    "e2e": "node test/e2e/run.mjs",
-    "e2e:login": "node test/e2e/login.mjs"
+    "e2e": "node test/e2e.mjs",
+    "e2e:login": "node test/e2e.mjs --login"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
