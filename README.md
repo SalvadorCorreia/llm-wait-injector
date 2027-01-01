@@ -63,7 +63,7 @@ npm run e2e          # live canary (see docs/testing.md first)
   or fix a provider.
 - [docs/testing.md](docs/testing.md): unit tests, fixtures and the live
   canary, including how to run it in CI safely.
-- [CHANGELOG.md](CHANGELOG.md): what changed between versions, and how to
+- [CHANGELOG.md](docs/CHANGELOG.md): what changed between versions, and how to
   upgrade.
 - [SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
 

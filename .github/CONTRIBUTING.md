@@ -27,7 +27,7 @@ format` fixes formatting.
   repository already uses: `fix(providers): ...`, `feat(core): ...`,
   `test: ...`, `docs: ...`, `ci: ...`. Explain _why_ in the body.
 - Add or update tests with every behaviour change.
-- Update the documentation and [CHANGELOG.md](../CHANGELOG.md) in the same
+- Update the documentation and [CHANGELOG.md](../docs/CHANGELOG.md) in the same
   pull request when behaviour visible to extension authors changes.
 
 The pull request template repeats this checklist.
