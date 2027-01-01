@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of truth for the providers the core ships. Extensions generate their manifest's content_scripts from this file with scripts/sync-manifest.mjs; tests check every entry against its provider script.",
+  "$comment": "Single source of truth for the providers the core ships. Extensions generate their manifest's content_scripts from this file with dev/sync-manifest.mjs; tests check every entry against its provider script.",
   "providers": [
     {
       "id": "chatgpt",

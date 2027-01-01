@@ -2,9 +2,9 @@
 // Regenerates the core's content_scripts entry (match patterns and script
 // list) in an extension's manifest.json from the core's providers.json.
 //
-//   node core/scripts/sync-manifest.mjs            # rewrite ./manifest.json
-//   node core/scripts/sync-manifest.mjs --check    # exit 1 if out of date
-//   node core/scripts/sync-manifest.mjs path/to/manifest.json
+//   node core/dev/sync-manifest.mjs            # rewrite ./manifest.json
+//   node core/dev/sync-manifest.mjs --check    # exit 1 if out of date
+//   node core/dev/sync-manifest.mjs path/to/manifest.json
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -35,7 +35,7 @@ if (check) {
   if (differences.length > 0) {
     console.error(`${manifestPath} is out of sync with the core:`);
     for (const difference of differences) console.error(`  - ${difference}`);
-    console.error("Run: node core/scripts/sync-manifest.mjs");
+    console.error("Run: node core/dev/sync-manifest.mjs");
     process.exit(1);
   }
   console.log(`${manifestPath} is in sync with the core.`);

@@ -2,7 +2,7 @@ You are an expert browser extension developer. We are building the open-source p
 
 ## Objective
 
-Write a provider for a new LLM website, based on the DOM snapshots and CSS dump below: the provider file, its `providers.json` entry, its `e2e/sites.json` entry and two test fixtures. Do not edit any `manifest.json`: extensions regenerate their manifests from `providers.json`.
+Write a provider for a new LLM website, based on the DOM snapshots and CSS dump below: the provider file, its `providers.json` entry, its `test/e2e/sites.json` entry and two test fixtures. Do not edit any `manifest.json`: extensions regenerate their manifests from `providers.json`.
 
 ---
 
@@ -191,7 +191,7 @@ Provide the following in clean code blocks:
 
 1. **`src/providers/[provider-id].js`**: the complete provider file.
 2. **`providers.json` entry**: `id` (the file name without `.js`), `name` (same as in the provider), `script`, `matches` (WebExtension match patterns) and `chatUrl` (a page where a new chat can be started).
-3. **`e2e/sites.json` entry**: `composer` (selectors for the prompt box, most specific first), `submitKey` (usually `"Enter"`), `requiresLogin` and `"verified": null`.
+3. **`test/e2e/sites.json` entry**: `composer` (selectors for the prompt box, most specific first), `submitKey` (usually `"Enter"`), `requiresLogin` and `"verified": null`.
 4. **`test/fixtures/[provider-id]/idle.html` and `generating.html`**: minimal HTML containing only the elements the signals need and their ancestors, starting with the line `<!-- source: synthetic (hand-written from the provider's selectors, not captured from the live site) -->`.
 5. **Selector justification**: a short explanation of why the chosen signals and CSS variables were selected, and what would make them break.
 

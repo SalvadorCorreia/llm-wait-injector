@@ -10,7 +10,7 @@ import {
   coreContentScripts,
   formatJson,
   loadProviders,
-} from "../scripts/lib/manifest.mjs";
+} from "../../dev/lib/manifest.mjs";
 
 export const DEFAULT_BUILD_DIR = path.join(CORE_DIR, ".e2e-build");
 
@@ -23,8 +23,8 @@ export function buildExtension(outDir = DEFAULT_BUILD_DIR) {
     recursive: true,
   });
   cpSync(
-    path.join(CORE_DIR, "e2e/extension"),
-    path.join(outDir, "e2e/extension"),
+    path.join(CORE_DIR, "test/e2e/extension"),
+    path.join(outDir, "test/e2e/extension"),
     { recursive: true },
   );
 
@@ -42,9 +42,9 @@ export function buildExtension(outDir = DEFAULT_BUILD_DIR) {
       {
         matches,
         js: [
-          "e2e/extension/debug.js",
+          "test/e2e/extension/debug.js",
           ...coreContentScripts(providers),
-          "e2e/extension/payload.js",
+          "test/e2e/extension/payload.js",
         ],
         run_at: "document_end",
       },

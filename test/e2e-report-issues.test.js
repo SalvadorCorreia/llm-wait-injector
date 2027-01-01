@@ -7,7 +7,7 @@ import {
   planActions,
   runUrl,
   summaryTable,
-} from "../e2e/report-issues.mjs";
+} from "./e2e/report-issues.mjs";
 
 const fail = {
   provider: "claude",

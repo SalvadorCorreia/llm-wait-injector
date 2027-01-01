@@ -29,8 +29,8 @@ toggles for an extension's popup or options page.
 edit their manifest's provider list by hand; they regenerate it:
 
 ```bash
-node core/scripts/sync-manifest.mjs          # rewrite ./manifest.json
-node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
+node core/dev/sync-manifest.mjs          # rewrite ./manifest.json
+node core/dev/sync-manifest.mjs --check  # fail when it is out of date (CI)
 ```
 
 ## Supported sites
@@ -38,7 +38,7 @@ node core/scripts/sync-manifest.mjs --check  # fail when it is out of date (CI)
 See `providers.json`. Claude, Duck.ai, Gemini Notebook, Grok and Perplexity
 are recognised by an English button label, so they are only detected when the
 site's interface is in English. Language-independent signals are welcome; see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 Detection is checked three ways:
 
@@ -59,13 +59,13 @@ npm run check        # lint, formatting and unit tests
 npm run e2e          # live canary (see docs/testing.md first)
 ```
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit style and how to add
+- [CONTRIBUTING.md](.github/CONTRIBUTING.md): workflow, commit style and how to add
   or fix a provider.
 - [docs/testing.md](docs/testing.md): unit tests, fixtures and the live
   canary, including how to run it in CI safely.
-- [CHANGELOG.md](CHANGELOG.md): what changed between versions, and how to
+- [CHANGELOG.md](docs/CHANGELOG.md): what changed between versions, and how to
   upgrade.
-- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+- [SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
 
 ## License
 

@@ -13,4 +13,4 @@
       live with `npm run e2e -- --provider <id> --capture-fixtures` when possible.
 - [ ] Provider changes: I ran `npm run e2e -- --provider <id>` and it passed, or
       I explain below why I could not.
-- [ ] Changes visible to extension authors are in `CHANGELOG.md` and the docs.
+- [ ] Changes visible to extension authors are in `docs/CHANGELOG.md` and the docs.
