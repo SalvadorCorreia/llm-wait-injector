@@ -1,0 +1,89 @@
+{
+  "$comment": "Single source of truth for the providers the core ships. Extensions generate their manifest's content_scripts from this file with scripts/sync-manifest.mjs; tests check every entry against its provider script.",
+  "providers": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "script": "src/providers/chatgpt.js",
+      "matches": ["*://chatgpt.com/*"],
+      "chatUrl": "https://chatgpt.com/"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "script": "src/providers/claude.js",
+      "matches": ["*://claude.ai/*"],
+      "chatUrl": "https://claude.ai/new"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "script": "src/providers/deepseek.js",
+      "matches": ["*://chat.deepseek.com/*"],
+      "chatUrl": "https://chat.deepseek.com/"
+    },
+    {
+      "id": "duck-ai",
+      "name": "Duck.ai",
+      "script": "src/providers/duck-ai.js",
+      "matches": ["*://duck.ai/*"],
+      "chatUrl": "https://duck.ai/"
+    },
+    {
+      "id": "gemini-notebook",
+      "name": "Gemini Notebook",
+      "script": "src/providers/gemini-notebook.js",
+      "matches": ["*://notebook.google.com/notebook/*"],
+      "chatUrl": "https://notebook.google.com/notebook/"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "script": "src/providers/gemini.js",
+      "matches": ["*://gemini.google.com/*"],
+      "chatUrl": "https://gemini.google.com/app"
+    },
+    {
+      "id": "google-ai-studio",
+      "name": "Google AI Studio",
+      "script": "src/providers/google-ai-studio.js",
+      "matches": ["*://aistudio.google.com/*"],
+      "chatUrl": "https://aistudio.google.com/prompts/new_chat"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "script": "src/providers/grok.js",
+      "matches": ["*://grok.com/*"],
+      "chatUrl": "https://grok.com/"
+    },
+    {
+      "id": "meta-ai",
+      "name": "Meta AI",
+      "script": "src/providers/meta-ai.js",
+      "matches": ["*://*.meta.ai/*"],
+      "chatUrl": "https://www.meta.ai/"
+    },
+    {
+      "id": "microsoft-copilot",
+      "name": "Microsoft Copilot",
+      "script": "src/providers/microsoft-copilot.js",
+      "matches": ["*://copilot.microsoft.com/*", "*://copilot.com/*"],
+      "chatUrl": "https://copilot.com/"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "script": "src/providers/perplexity.js",
+      "matches": ["*://www.perplexity.ai/*"],
+      "chatUrl": "https://www.perplexity.ai/"
+    },
+    {
+      "id": "poe",
+      "name": "Poe",
+      "script": "src/providers/poe.js",
+      "matches": ["*://poe.com/*"],
+      "chatUrl": "https://poe.com/"
+    }
+  ]
+}

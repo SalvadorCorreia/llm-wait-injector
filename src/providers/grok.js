@@ -1,12 +1,8 @@
 window.GrokProvider = {
   name: "Grok",
-  urlMatch: /grok\.com/,
+  urlMatch: /^https:\/\/grok\.com\//,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('[aria-label="Stop model response"]') !== null
-    );
-  },
+  generating: [{ selector: '[aria-label="Stop model response"]' }],
 
   getContainer: () => {
     return document.body;

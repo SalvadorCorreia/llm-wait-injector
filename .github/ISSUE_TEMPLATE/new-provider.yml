@@ -1,0 +1,31 @@
+name: New provider request
+description: Ask for support for another LLM chat site.
+labels: ["new-provider"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can also add the provider yourself: CONTRIBUTING.md ("Adding a provider") and dev/prompt_template.md walk through it.
+  - type: input
+    id: url
+    attributes:
+      label: Chat page URL
+      placeholder: https://chat.example.com/
+    validations:
+      required: true
+  - type: dropdown
+    id: login
+    attributes:
+      label: Does the site need an account to chat?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: html
+    attributes:
+      label: Stop button HTML (optional)
+      description: The outer HTML of the button shown while the model is answering.
+      render: html

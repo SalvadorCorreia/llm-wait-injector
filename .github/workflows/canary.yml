@@ -1,0 +1,134 @@
+name: Live canary
+
+# Sends one short prompt to every provider's real site and checks that the
+# core detects the response. It needs a self-hosted runner that holds a
+# browser profile signed in to dedicated test accounts.
+#
+# Security model (docs/testing.md has the details and the setup):
+# - Never register a self-hosted runner on this repository. It is public, and
+#   a pull request from a fork runs the fork's own version of the workflow
+#   files, so anyone could point a job at the runner. Nothing written in this
+#   file can prevent that.
+# - This workflow is therefore only callable (workflow_call). A small private
+#   repository owns the schedule and the runner and calls it.
+# - The self-hosted job can only read. It uploads a redacted report; a
+#   separate job on a GitHub-hosted runner, the only one allowed to write
+#   issues, files them in the calling (private) repository.
+on:
+  workflow_call:
+    inputs:
+      providers:
+        description: Comma-separated provider ids from providers.json (empty for all)
+        type: string
+        default: ""
+      profile:
+        description: Absolute path of the signed-in browser profile on the runner
+        type: string
+        required: true
+      headed:
+        description: Show the browser (the runner needs a display or xvfb)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  canary:
+    name: Run the canary
+    runs-on: [self-hosted, llm-canary]
+    timeout-minutes: 60
+    # One browser profile, so one run at a time.
+    concurrency:
+      group: live-canary
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.run.outcome }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The github context is the caller's, so name this repository.
+          repository: SalvadorCorreia/llm-wait-injector
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install the Playwright browser
+        run: npx playwright install chromium
+
+      # Inputs reach the script through environment variables, never
+      # interpolated into the shell; run.mjs rejects ids that are not in
+      # providers.json.
+      - name: Run the canary
+        id: run
+        continue-on-error: true
+        env:
+          PROVIDERS: ${{ inputs.providers }}
+          LLM_WAIT_PROFILE: ${{ inputs.profile }}
+          LLM_WAIT_HEADED: ${{ inputs.headed && '1' || '0' }}
+        run: |
+          if [ -n "$PROVIDERS" ]; then
+            node e2e/run.mjs --retries 1 --provider "$PROVIDERS"
+          else
+            node e2e/run.mjs --retries 1
+          fi
+
+      # Only the redacted copy leaves the runner (see e2e/lib/report.mjs).
+      - name: Upload the public report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: canary-report
+          path: e2e/artifacts/report.public.json
+          if-no-files-found: error
+          retention-days: 14
+
+  report:
+    name: File issues
+    needs: canary
+    if: always() && needs.canary.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # open, comment on and close canary issues
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The github context is the caller's, so name this repository.
+          repository: SalvadorCorreia/llm-wait-injector
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the public report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: canary-report
+          path: canary-report
+
+      - name: Open, update or close issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node e2e/report-issues.mjs canary-report/report.public.json
+
+      - name: Fail when a provider failed
+        if: needs.canary.outputs.outcome == 'failure'
+        run: |
+          echo "::error::At least one provider failed the live canary; see the job summary and the canary issues."
+          exit 1

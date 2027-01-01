@@ -1,12 +1,17 @@
 window.GeminiProvider = {
   name: "Gemini",
-  urlMatch: /gemini\.google\.com/,
+  urlMatch: /^https:\/\/gemini\.google\.com\//,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('button[aria-label="Stop response"]') !== null
-    );
-  },
+  // The send button becomes the stop button while generating: its wrapper's
+  // class changes from "submit" to "stop" in every interface language. The
+  // label is translated, so it only backs the class up in English.
+  generating: [
+    { selector: "gem-icon-button.send-button.stop" },
+    { selector: 'button[aria-label="Stop response"]' },
+  ],
+
+  // The prompt box; if it disappears the page layout changed.
+  health: [{ selector: 'rich-textarea [contenteditable="true"]' }],
 
   getContainer: () => {
     return document.body;

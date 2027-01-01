@@ -1,0 +1,60 @@
+name: Provider is broken
+description: The payload does not appear, appears at the wrong time or flickers on a supported site.
+labels: ["provider-broken"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the open issues labelled `provider-broken` first: the site may already have been reported.
+        Please do not paste conversation content or account details.
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Site
+      description: Which site is affected? (See providers.json for the full list.)
+      options:
+        - ChatGPT
+        - Claude
+        - DeepSeek
+        - Duck.ai
+        - Gemini
+        - Gemini Notebook
+        - Google AI Studio
+        - Grok
+        - Meta AI
+        - Microsoft Copilot
+        - Perplexity
+        - Poe
+    validations:
+      required: true
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: What happens?
+      options:
+        - The payload never appears
+        - The payload never goes away
+        - The payload flickers or appears several times per answer
+        - Something else (describe below)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 160, Firefox 150, ...
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Site interface language
+      description: Many signals depend on button labels, which change with the language.
+      placeholder: English, Português, ...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Steps to reproduce. If you can, the outer HTML of the stop button while the model is answering (DevTools, right-click, Copy outer HTML).

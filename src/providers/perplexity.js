@@ -1,12 +1,8 @@
 window.PerplexityProvider = {
   name: "Perplexity",
-  urlMatch: /perplexity\.ai/,
+  urlMatch: /^https:\/\/(?:www\.)?perplexity\.ai\//,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('[aria-label="Stop response (Esc)"]') !== null
-    );
-  },
+  generating: [{ selector: '[aria-label="Stop response (Esc)"]' }],
 
   getContainer: () => {
     return document.body;

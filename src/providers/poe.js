@@ -1,10 +1,10 @@
 window.PoeProvider = {
   name: "Poe",
-  urlMatch: /poe\.com/,
+  urlMatch: /^https:\/\/poe\.com\//,
 
-  isGenerating: () => {
-    return document.querySelector('[class*="AnimatedStopIcon"]') !== null;
-  },
+  // Poe uses CSS-module class names; the stable part of the generated name
+  // is matched as a substring.
+  generating: [{ selector: '[class*="AnimatedStopIcon"]' }],
 
   getContainer: () => {
     return document.body;

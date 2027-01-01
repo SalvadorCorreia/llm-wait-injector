@@ -1,0 +1,31 @@
+{
+  "name": "llm-wait-injector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Core injection engine for LLM wait-state browser extensions.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run format:check && npm test",
+    "e2e": "node e2e/run.mjs",
+    "e2e:login": "node e2e/login.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@sinonjs/fake-timers": "^15.5.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "playwright": "1.66",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
+  }
+}

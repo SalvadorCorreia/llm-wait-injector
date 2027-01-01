@@ -1,13 +1,10 @@
 window.DeepSeekProvider = {
   name: "DeepSeek",
-  urlMatch: /chat\.deepseek\.com/,
+  urlMatch: /^https:\/\/chat\.deepseek\.com\//,
 
-  isGenerating: () => {
-    return (
-      document.querySelector('div[role="button"] svg path[d^="M2 4.88C2"]') !==
-      null
-    );
-  },
+  // DeepSeek's stop control has no label or test id; this matches the
+  // stop icon's SVG path, which breaks whenever the icon is redrawn.
+  generating: [{ selector: 'div[role="button"] svg path[d^="M2 4.88C2"]' }],
 
   getContainer: () => {
     return document.body;

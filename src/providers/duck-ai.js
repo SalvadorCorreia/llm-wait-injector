@@ -1,13 +1,18 @@
 window.DuckAIProvider = {
   name: "Duck.ai",
-  urlMatch: /duck\.ai/,
+  urlMatch: /^https:\/\/duck\.ai\//,
 
-  isGenerating: () => {
-    const stopButton = document.querySelector(
-      'button[aria-label="Stop generating"]',
-    );
-    return stopButton !== null && stopButton.getAttribute("tabindex") === "0";
-  },
+  // Only a focusable (tabindex="0") stop button counts, as the previous
+  // implementation required.
+  generating: [
+    {
+      selector: 'button[aria-label="Stop generating"]',
+      attributes: { tabindex: "0" },
+    },
+  ],
+
+  // The prompt box; if it disappears the page layout changed.
+  health: [{ selector: 'textarea[name="user-prompt"]' }],
 
   getContainer: () => {
     return document.body;

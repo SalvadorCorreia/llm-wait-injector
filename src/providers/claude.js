@@ -1,16 +1,12 @@
 window.ClaudeProvider = {
   name: "Claude",
-  urlMatch: /claude\.ai/,
+  urlMatch: /^https:\/\/claude\.ai\//,
 
-  isGenerating: () => {
-    // The stop button now relies on its aria-label instead of a data-testid
-    const stopButton = document.querySelector(
-      'button[aria-label="Stop response"]',
-    );
-
-    // We check if it exists and is not hidden by an 'inert' attribute on parent containers
-    return stopButton !== null && !stopButton.closest("[inert]");
-  },
+  // The stop button is identified by its aria-label. Matches inside an
+  // `inert` container are ignored, as the previous implementation did.
+  generating: [
+    { selector: 'button[aria-label="Stop response"]', notInside: "[inert]" },
+  ],
 
   getContainer: () => {
     return document.body;
