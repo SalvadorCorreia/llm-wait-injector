@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { CORE_DIR, loadProviders } from "../../dev/lib/manifest.mjs";
+import { CORE_DIR, loadProviders } from "../../dev/sync-manifest.mjs";
 import { buildExtension } from "./build-extension.mjs";
 import { redactReport } from "./lib/report.mjs";
 import { DEFAULT_PROFILE } from "./profile.mjs";

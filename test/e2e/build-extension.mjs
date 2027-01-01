@@ -5,12 +5,10 @@ import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CORE_BACKGROUND_SCRIPT,
   CORE_DIR,
   coreContentScripts,
-  formatJson,
   loadProviders,
-} from "../../dev/lib/manifest.mjs";
+} from "../../dev/sync-manifest.mjs";
 
 export const DEFAULT_BUILD_DIR = path.join(CORE_DIR, ".e2e-build");
 
@@ -36,7 +34,7 @@ export function buildExtension(outDir = DEFAULT_BUILD_DIR) {
     description: "Test build of llm-wait-injector. Do not distribute.",
     permissions: ["storage"],
     background: {
-      service_worker: CORE_BACKGROUND_SCRIPT,
+      service_worker: "src/analytics-worker.js",
     },
     content_scripts: [
       {
@@ -50,7 +48,7 @@ export function buildExtension(outDir = DEFAULT_BUILD_DIR) {
       },
     ],
   };
-  writeFileSync(path.join(outDir, "manifest.json"), formatJson(manifest));
+  writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest));
   return outDir;
 }
 

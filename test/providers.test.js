@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { loadProviders } from "../dev/lib/manifest.mjs";
+import { loadProviders } from "../dev/sync-manifest.mjs";
 import { createEnv } from "./helpers/env.js";
 
 const providers = loadProviders();
